@@ -8,7 +8,7 @@ const SHELL_FILES = [
   "./", "index.html", "styles.css", "app.js", "heat.js", "model.js", "advice.js",
   "i18n/en.json", "i18n/ne.json", "data/cities.json", "data/weights.json", "data/metrics.json",
   "data/replay.json", "data/snapshot.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
-  "geo.js", "map.js", "data/terai.json", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css", "vendor/qrcode-generator/qrcode.mjs",
+  "geo.js", "map.js", "data/terai.json", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
 ];
 const FORECAST_HOST = "api.open-meteo.com";
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

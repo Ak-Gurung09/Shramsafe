@@ -80,7 +80,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 
 **For the crew:** one tap prints an A4 bilingual schedule, or makes a picture to send to a WhatsApp/Viber group. One supervisor's phone can protect workers who have no smartphone.
 
-**For supervisors:** on any day with limits, a "plan the shift" note gives the best hours for heavy work, the total rest the crew needs between 5 am and 8 pm, and a reminder that breaks only protect workers if they don't cost pay. It is printed on the poster too.
+**For supervisors:** on any day with limits, a "plan the shift" note gives the best hours for heavy work, the total rest the crew needs between 5 am and 8 pm, and a reminder that breaks only protect workers if they don't cost pay.
 
 ## Features
 
@@ -115,7 +115,7 @@ Marks hours above OSHA's lower limit for workers not yet used to heat, with NIOS
 <td valign="top">
 
 ### 🖨️ Crew poster and share image
-An A4 bilingual schedule to print, with the supervisor's shift note and a QR code that opens the live forecast for the same town and work type. Or a picture for a WhatsApp/Viber group, in English or Nepali.
+An A4 bilingual schedule to print, or a picture for a WhatsApp/Viber group, in English or Nepali.
 
 <p align="center"><img src="docs/screenshots/share_image_ne_replay.png" alt="Share image in Nepali with the day's schedule for heavy work in Nepalgunj" width="230"></p>
 
@@ -255,7 +255,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 - General guidance, not medical advice.
 - **Knowing is not the same as being able to rest.** If a break costs a worker pay, the advice may not be followed. The app cannot change how work is paid; the supervisor note and the [pilot kit](docs/PILOT.md) say so plainly.
 - **Not yet tested with a real crew.** All results above compare forecasts with weather data. Whether crews actually rest, and what it costs them, is what the [pilot kit](docs/PILOT.md) is for.
-- **Reach depends on people.** A worker in the Terai will not find a website alone. It needs a ward office, an employer, an NGO or a future SMS/voice channel to pass it on; the printed poster with its QR code is the first step.
+- **Reach depends on people.** A worker in the Terai will not find a website alone. It needs a ward office, an employer, an NGO or a future SMS/voice channel to pass it on; the printed crew poster is the first step.
 - The Nepali text is machine-drafted (every string is listed for review in `web/i18n/ne.json` `_review_keys`).
 - The model was trained and tested on April–September only. October turned out about as hot as April in the data, and the app runs year-round, so accuracy outside April–September is not validated.
 - During development a debug run on four towns printed test-season numbers before the final run; nothing was changed after it ([DECISIONS D24](docs/DECISIONS.md)).
@@ -270,7 +270,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 ## Built with
 
 - **AI tools:** Made with Claude by Anthropic. [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5) wrote the code, trained and tested the model, and wrote the docs and screenshot scripts during the hackathon, directed and reviewed by the team.
-- **Libraries:** numpy, pandas, scikit-learn, matplotlib, requests, pytest, Jupyter; ECMWF thermofeel (Apache-2.0) as the WBGT reference in tests; Leaflet (BSD-2) for the map and qrcode-generator (MIT) for the poster QR code, both vendored; Playwright for screenshots. No front-end framework.
+- **Libraries:** numpy, pandas, scikit-learn, matplotlib, requests, pytest, Jupyter; ECMWF thermofeel (Apache-2.0) as the WBGT reference in tests; Leaflet (BSD-2) for the map, vendored; Playwright for screenshots. No front-end framework.
 - **Font:** Mukta (Ek Type, SIL OFL).
 - **Data:** Open-Meteo (CC BY 4.0), ERA5 (Copernicus C3S), GeoNames.
 

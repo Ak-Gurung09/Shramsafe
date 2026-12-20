@@ -392,36 +392,8 @@ function render() {
     ? t("footer_replay", { date: fmtDate(day.date) })
     : t("footer_forecast", { time: S.forecast ? fmtDateTime(S.forecast.fetched) : "—" }) + " · Open-Meteo best_match" + (S.forecast?.mode === "snapshot" ? " (saved)" : "");
   buildPoster(day, adv, city);
-  S.posterArgs = [day, adv, city];
-  if (S.qrFor !== posterURL()) (window.requestIdleCallback || setTimeout)(() => ensureQR().then(rebuildPoster));
 }
 
-// ---------------------------------------------------------------- QR code on the poster
-/** The page for this town and work type, in Nepali, so anyone can scan the printed poster. */
-function posterURL() {
-  const u = new URL(location.origin + location.pathname);
-  if (S.city) u.searchParams.set("city", S.city);
-  if (S.work) u.searchParams.set("work", S.work);
-  if (S.custom) { u.searchParams.set("lat", S.custom.lat); u.searchParams.set("lon", S.custom.lon); }
-  u.searchParams.set("lang", "ne");
-  return u.toString();
-}
-
-/** Make the QR code (vendored qrcode-generator, loaded only when needed). No QR if it can't load. */
-async function ensureQR() {
-  const url = posterURL();
-  if (S.qrFor === url) return;
-  try {
-    const { default: qrcode } = await import("./vendor/qrcode-generator/qrcode.mjs");
-    const q = qrcode(0, "M");
-    q.addData(url);
-    q.make();
-    S.qr = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: url });
-    S.qrFor = url;
-  } catch { S.qr = null; }
-}
-
-function rebuildPoster() { if (S.posterArgs) buildPoster(...S.posterArgs); }
 
 function drawDayStrip() {
   const strip = $("dayStrip");
@@ -614,35 +586,20 @@ function drawMetrics() {
 function buildPoster(day, adv, city) {
   const both = (k, vars) => { const keep = S.lang; S.lang = "en"; const e = t(k, vars); S.lang = "ne"; const n = t(k, vars); S.lang = keep; return `${e}<br><span lang="ne">${n}</span>`; };
   const bothHour = (h) => { const keep = S.lang; S.lang = "en"; const e = hourLabel(h); S.lang = "ne"; const n = hourLabel(h); S.lang = keep; return `${e} – ${n}`; };
-  // table rows keep both languages on one line so all 24 hours, the supervisor note and the QR fit one A4 page
-  const both1 = (k, vars) => both(k, vars).replace("<br>", " · ");
   let rows = "";
   for (let h = 0; h < 24; h++) {
     const a = adv[h];
     if (!a) continue;
     const ml = a.water_qt == null ? null : a.water_qt * QT_TO_L * 1000;
-    rows += `<tr><td>${bothHour(h)}</td><td class="adv">${swatch(a.band)}<span>${both1("band" + a.band)}</span></td>` +
-      `<td>${a.work} / ${a.rest}</td><td>${ml == null ? "—" : `${both1("glasses_short", { g: Math.round(ml / CUP_ML) })} (≈${Math.round(ml / 10) * 10} ml)`}</td></tr>`;
+    rows += `<tr><td>${bothHour(h)}</td><td class="adv">${swatch(a.band)}<span>${both("band" + a.band)}</span></td>` +
+      `<td>${a.work} / ${a.rest}</td><td>${ml == null ? "—" : `${both("glasses_short", { g: Math.round(ml / CUP_ML) })} (≈${Math.round(ml / 10) * 10} ml)`}</td></tr>`;
   }
   $("poster").innerHTML = `<h1>ShramSafe · श्रमसेफ — ${both("poster_title")}</h1>` +
     `<div class="meta"><div><b>${both("poster_city")}:</b> ${city.name_en} / ${city.name_ne}</div>` +
     `<div><b>${both("poster_date")}:</b> ${day.date}${S.mode === "replay" ? " (history / इतिहास)" : ""}</div>` +
     `<div><b>${both("poster_work")}:</b> ${both("work_" + S.work)}</div></div>` +
     `<table><thead><tr><th>${both("poster_time")}</th><th>${both("poster_advice")}</th><th>${both("poster_minutes")}</th><th>${both("poster_water")}</th></tr></thead><tbody>${rows}</tbody></table>` +
-    posterBottom(adv) +
     `<p class="foot-note">${both("poster_footer")}</p>`;
-}
-
-/** Bottom of the crew poster: supervisor note in both languages and a QR code to the same page. */
-function posterBottom(adv) {
-  const keep = S.lang;
-  S.lang = "en"; const en = bossLines(adv); const titleEn = t("boss_title"), qrEn = t("poster_qr");
-  S.lang = "ne"; const ne = bossLines(adv); const titleNe = t("boss_title"), qrNe = t("poster_qr");
-  S.lang = keep;
-  const boss = en ? `<div class="boss"><b>${titleEn} · <span lang="ne">${titleNe}</span></b>` +
-    `<p>${en.join(" ")}</p><p lang="ne">${ne.join(" ")}</p></div>` : "";
-  const qr = S.qr ? `<figure class="qr">${S.qr}<figcaption>${qrEn}<br><span lang="ne">${qrNe}</span></figcaption></figure>` : "";
-  return boss || qr ? `<div class="poster-bottom">${boss}${qr}</div>` : "";
 }
 
 async function shareImage() {
@@ -892,7 +849,7 @@ async function init() {
   $("mapClose").onclick = () => { S.mapMod?.closeMap(); $("mapPanel").hidden = true; $("mapBtn").focus(); };
   $("chipCity").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWhere").scrollIntoView(); };
   $("chipWork").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWork").scrollIntoView(); };
-  $("posterBtn").onclick = async () => { await ensureQR(); rebuildPoster(); window.print(); };
+  $("posterBtn").onclick = () => window.print();
   $("shareBtn").onclick = shareImage;
   $("linkBtn").onclick = shareLink;
   $("speakBtn").onclick = speak;

@@ -227,18 +227,12 @@ tr.ours td { font-weight: 800; background: color-mix(in srgb, var(--paddy) 12%, 
   .poster { display: block; }
   .poster h1 { font-size: 20pt; margin: 0 0 2mm; }
   .poster .meta { display: flex; gap: 8mm; font-size: 11pt; margin-bottom: 3mm; flex-wrap: wrap; }
-  .poster table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-  .poster th, .poster td { border: 1px solid #999; padding: .4mm 2mm; text-align: left; }
-  .poster .sw { width: 5mm; height: 5mm; border-radius: 1.2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .poster .sw svg { width: 3.4mm; height: 3.4mm; }
+  .poster table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .poster th, .poster td { border: 1px solid #999; padding: 1mm 2mm; text-align: left; }
+  .poster .sw { width: 7mm; height: 7mm; border-radius: 1.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .poster .sw svg { width: 4.5mm; height: 4.5mm; }
   .poster td.adv { display: flex; align-items: center; gap: 2mm; }
   .poster .foot-note { font-size: 8.5pt; margin-top: 3mm; }
-  .poster .poster-bottom { display: flex; gap: 5mm; align-items: flex-start; margin-top: 3mm; break-inside: avoid; }
-  .poster .boss { flex: 1; border: 1px solid #999; border-left: 2mm solid #2f6b3a; padding: 1.5mm 3mm; font-size: 9pt;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .poster .boss p { margin: 1mm 0 0; }
-  .poster .qr { margin: 0; width: 30mm; text-align: center; font-size: 7.5pt; }
-  .poster .qr svg { width: 30mm; height: 30mm; display: block; }
 }
 
 /* ---------- helpers ---------- */

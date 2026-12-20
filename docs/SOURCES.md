@@ -75,5 +75,4 @@ Every fact, number, threshold or formula in the code, UI or README traces to a r
 | thermofeel 2.3.0 (ECMWF) | Apache-2.0 | Reference implementation for the WBGT tests. |
 | Mukta font (Google Fonts, Ek Type) | SIL OFL 1.1 | Latin + Devanagari typeface. |
 | Leaflet 1.9.4 | BSD-2-Clause | Map panel. |
-| qrcode-generator 2.0.4 (Kazuhiko Arase), `web/vendor/qrcode-generator/` | MIT | QR code on the crew poster; npm tarball sha1 checked against the registry, loaded only when the answer screen is shown. |
 | shapely | BSD-3-Clause | Builds the Terai outline (dev only). |

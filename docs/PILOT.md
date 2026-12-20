@@ -20,7 +20,7 @@ ShramSafe has been tested against weather data, not with real crews. This kit is
 
 ## Every day
 
-1. **Evening before:** print the crew poster for tomorrow (Print poster for the crew). It shows each hour's work/rest minutes and water, the supervisor's shift note and a QR code to the live forecast. Put it where the crew gathers.
+1. **Evening before:** print the crew poster for tomorrow (Print poster for the crew). It shows each hour's work/rest minutes and water. The supervisor's shift note is on the answer screen above the poster button. Put it where the crew gathers.
 2. **During the day:** the supervisor can run the work/rest timer for the current hour.
 3. **End of the day:** fill in one row of the check sheet below (5 minutes).
 
@@ -34,7 +34,7 @@ Copy or print this table. One row per day. Nepali headings are machine-drafted; 
 | | | | | | | | | |
 | | | | | | | | | |
 
-"Rest breaks planned" is the total of the poster's rest minutes from 5 am to 8 pm; the supervisor note on the answer screen and the poster gives it in hours.
+"Rest breaks planned" is the total of the poster's rest minutes from 5 am to 8 pm; the supervisor note on the answer screen gives it in hours.
 
 ## At the end: three questions to the crew and three to the supervisor
 
