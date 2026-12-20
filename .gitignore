@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .DS_Store
+.claude/
+data/processed/actuals_wbgt.parquet
+data/processed/model_table.parquet
