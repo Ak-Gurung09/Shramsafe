@@ -77,7 +77,7 @@ Each cell for other tools comes from their own pages ([details](docs/SOURCES.md#
 python3 -m http.server 8000 -d web        # open http://localhost:8000
 
 # tests
-node --test web/tests/
+node --test web/tests/*.test.js
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest model/tests
 
