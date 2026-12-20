@@ -16,6 +16,9 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 ![Works offline](https://img.shields.io/badge/works-offline-e3a72f)
 ![WCAG 2.1 AA](https://img.shields.io/badge/axe_WCAG_2.1_AA-0_violations-2f6b3a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a63a24)](LICENSE)
+[![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code_(Opus_5.5)-D97757)](https://claude.com/claude-code)
+
+<sub>Built by our team with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Opus 5.5) writing the code, model and docs.</sub>
 
 [Notebook](model/shramsafe.ipynb) · [Sources](docs/SOURCES.md) · [Decisions](docs/DECISIONS.md) · Demo video: TODO
 
@@ -257,7 +260,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 
 ## Built with
 
-- **AI tools:** Built during the hackathon with Claude Code (Claude Opus 5.5).
+- **AI tools:** Made with Claude by Anthropic. [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5) wrote the code, trained and tested the model, and wrote the docs and screenshot scripts during the hackathon, directed and reviewed by the team.
 - **Libraries:** numpy, pandas, scikit-learn, matplotlib, requests, pytest, Jupyter; ECMWF thermofeel (Apache-2.0) as the WBGT reference in tests; Playwright for screenshots. No front-end framework.
 - **Font:** Mukta (Ek Type, SIL OFL).
 - **Data:** Open-Meteo (CC BY 4.0), ERA5 (Copernicus C3S), GeoNames.
