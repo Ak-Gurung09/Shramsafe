@@ -463,7 +463,7 @@ function buildPoster(day, adv, city) {
     if (!a) continue;
     const ml = a.water_qt == null ? null : a.water_qt * QT_TO_L * 1000;
     rows += `<tr><td>${bothHour(h)}</td><td class="adv">${swatch(a.band)}<span>${both("band" + a.band)}</span></td>` +
-      `<td>${a.work} / ${a.rest}</td><td>${ml == null ? "—" : `${Math.round(ml / CUP_ML)} × 240 ml`}</td></tr>`;
+      `<td>${a.work} / ${a.rest}</td><td>${ml == null ? "—" : `${both("glasses_short", { g: Math.round(ml / CUP_ML) })} (≈${Math.round(ml / 10) * 10} ml)`}</td></tr>`;
   }
   $("poster").innerHTML = `<h1>ShramSafe · श्रमसेफ — ${both("poster_title")}</h1>` +
     `<div class="meta"><div><b>${both("poster_city")}:</b> ${city.name_en} / ${city.name_ne}</div>` +

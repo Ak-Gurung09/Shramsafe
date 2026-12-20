@@ -3,6 +3,7 @@ pandas>=2.2
 scikit-learn>=1.5
 matplotlib>=3.8
 requests>=2.31
+pyarrow>=15
 pytest>=8
 thermofeel==2.3.0
 jupyter
