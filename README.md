@@ -266,10 +266,10 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 
 | Role | Name |
 |---|---|
-| Leader | TODO |
-| Researcher | TODO |
-| Coder | TODO |
-| Presenter | TODO |
+| Leader | Sugam Ghimire |
+| Researcher | Abhiyan Bajracharya |
+| Coder | Akash Gurung |
+| Presenter | Avinesh Dotel |
 
 ## License
 
