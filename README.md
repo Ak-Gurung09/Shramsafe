@@ -20,7 +20,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 
 <sub>Built by our team with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Opus 5.5).</sub>
 
-[Notebook](model/shramsafe.ipynb) · [Sources](docs/SOURCES.md) · [Decisions](docs/DECISIONS.md) · Demo video: TODO
+[Notebook](model/shramsafe.ipynb) · [Sources](docs/SOURCES.md) · [Decisions](docs/DECISIONS.md)
 
 <br>
 
