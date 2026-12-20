@@ -17,7 +17,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 ![WCAG 2.1 AA](https://img.shields.io/badge/axe_WCAG_2.1_AA-0_violations-2f6b3a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a63a24)](LICENSE)
 
-[Notebook](model/shramsafe.ipynb) · [Sources](docs/SOURCES.md) · [Decisions](docs/DECISIONS.md) · [Demo script](docs/DEMO.md) · Demo video: TODO
+[Notebook](model/shramsafe.ipynb) · [Sources](docs/SOURCES.md) · [Decisions](docs/DECISIONS.md) · Demo video: TODO
 
 <br>
 
@@ -221,7 +221,7 @@ model/
   src/                 heat.py, fetch.py, train.py, export.py
   tests/               pytest, incl. thermofeel reference cases
 scripts/             screenshots, accessibility audit, Terai outline builder
-docs/                SOURCES, DECISIONS, RESEARCH, DEMO, screenshots
+docs/                SOURCES, DECISIONS, RESEARCH, screenshots
 .github/workflows/   Pages deploy (tests first) and the daily forecast snapshot
 ```
 
