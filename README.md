@@ -21,7 +21,7 @@ Pick your town and your kind of work. ShramSafe says which hours of today and to
 
 ## What ShramSafe does
 
-1. **Where?** Tap one of 10 Terai towns, or "Use my location".
+1. **Where?** Tap one of 10 Terai towns, or **choose your exact work site on a Terai-only map** (tap, or use GPS).
 2. **What work?** Light, Moderate, Heavy or Very heavy, with everyday examples and pictures.
 3. **Answer.** One sentence ("Today: work normally until 10 am. Extra rest from 10 am to 5 pm…"), a 24-hour **Day Dial** coloured by risk (always with an icon and a word), the advice for right now, and water in glasses.
 
@@ -32,7 +32,7 @@ Also:
 - **New to this heat?** marks hours above OSHA's lower limit for workers not yet used to heat, with NIOSH's build-up rule.
 - **Works offline and installs like an app:** a service worker keeps the site and the last forecast; a saved real forecast is refreshed daily as a backup.
 - **Share link** (`?city=nepalgunj&work=heavy&lang=ne`) with a preview image for WhatsApp/Viber.
-- "Use my location" gets the forecast for your exact spot.
+- The map (OpenStreetMap) only accepts spots inside the 20 Terai districts; the forecast is for that exact spot.
 - **Replay a real hot day** (the hottest day in the data for each town), **How do we know?** (method, real accuracy numbers, weaknesses), read-aloud where the phone has a voice, light/dark themes.
 
 ## How it works
@@ -95,6 +95,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 - Weather: [Open-Meteo](https://open-meteo.com/) Forecast, Previous Runs and Historical Weather APIs, **CC BY 4.0**. Reanalysis: "Generated using Copernicus Climate Change Service information" (ERA5).
 - Town coordinates: GeoNames (via Open-Meteo geocoding). Nepali names: Wikipedia.
+- Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Leaflet](https://leafletjs.com). Terai outline: Survey Department of Nepal boundaries via [OCHA HDX](https://data.humdata.org/dataset/cod-ab-npl) (CC BY-IGO), districts per CBS Population Monograph 2014.
 - Guidance: NIOSH 2016 criteria document (Table 8-1), OSHA workload classes.
 - Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECISIONS.md](docs/DECISIONS.md). Research notes: [docs/RESEARCH.md](docs/RESEARCH.md).
 

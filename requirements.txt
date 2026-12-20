@@ -6,6 +6,7 @@ requests>=2.31
 pyarrow>=15
 pytest>=8
 thermofeel==2.3.0
+shapely>=2.0          # only for scripts/build_terai.py and its test
 jupyter
 nbconvert
 ipykernel

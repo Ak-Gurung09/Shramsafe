@@ -8,3 +8,4 @@ node_modules/
 .claude/
 data/processed/actuals_wbgt.parquet
 data/processed/model_table.parquet
+data/raw/boundaries/

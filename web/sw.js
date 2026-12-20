@@ -1,6 +1,6 @@
 // ShramSafe service worker: makes the site open offline and keeps the last forecast per town.
 // Bump VERSION when the list of shell files changes.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = "runtime-v1"; // forecasts and fonts; kept across versions
 
@@ -8,9 +8,12 @@ const SHELL_FILES = [
   "./", "index.html", "styles.css", "app.js", "heat.js", "model.js", "advice.js",
   "i18n/en.json", "i18n/ne.json", "data/cities.json", "data/weights.json", "data/metrics.json",
   "data/replay.json", "data/snapshot.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
+  "geo.js", "map.js", "data/terai.json", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
 ];
 const FORECAST_HOST = "api.open-meteo.com";
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+// OpenStreetMap tiles are deliberately NOT cached here: the OSM tile usage policy forbids
+// offline/prefetch use, so they go straight to the network (handled by the browser).
 const NETWORK_WAIT_MS = 4500; // the page gives up at 5 s; answer from cache just before that
 
 self.addEventListener("install", (e) => {

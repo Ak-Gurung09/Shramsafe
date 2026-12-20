@@ -32,6 +32,15 @@ Every fact, number, threshold or formula in the code, UI or README traces to a r
 | S14 | GeoNames gazetteer via Open-Meteo Geocoding API, e.g. https://geocoding-api.open-meteo.com/v1/search?name=Nepalgunj&countryCode=NP | GeoNames / Open-Meteo (queried) | City coordinates and elevation in `web/data/cities.json` (GeoNames IDs listed per city). Cross-checked against English Wikipedia infobox coordinates (within ~0.05° for all except Mahendranagar, where Wikipedia's Bhimdatta article uses the municipality area). |
 | S15 | Nepali city names: English and Nepali Wikipedia article titles (e.g. https://ne.wikipedia.org/wiki/विराटनगर_महानगरपालिका ). | Wikipedia | Devanagari names in `cities.json`. Spelling variants exist (वीरगञ्ज/वीरगन्ज, नेपालगञ्ज/नेपालगन्ज). |
 
+## Map and Terai outline
+
+| ID | Source | Publisher, date | Supports |
+|---|---|---|---|
+| G1 | Nepal – Subnational Administrative Boundaries (COD-AB), district level `npl_admin2`. https://data.humdata.org/dataset/cod-ab-npl | Survey Department of Nepal / UN RCO Nepal via OCHA HDX, updated 2026-12-18; licence **CC BY-IGO** | District shapes dissolved and simplified into `web/data/terai.json` by `scripts/build_terai.py`. |
+| G2 | CBS, *Population Monograph of Nepal 2014*, Vol. I, Table 2.5 and Table 2.12. https://eeca.unfpa.org/sites/default/files/pub-pdf/PopulationMonograph2014Volume1.pdf | Central Bureau of Statistics / NPC Secretariat, 2014 | The 20 Tarai districts: Jhapa, Morang, Sunsari, Saptari, Siraha; Dhanusa, Mahottari, Sarlahi, Rautahat, Bara, Parsa, Chitawan; Nawalparasi, Rupandehi, Kapilbastu; Dang, Banke, Bardiya; Kailali, Kanchanpur. Table 2.12: "Total districts 16 39 20 75" (Mountains, Hill, Tarai, Total). Found and read by a research sub-agent. |
+| G3 | OSMF Tile Usage Policy. https://operations.osmfoundation.org/policies/tiles/ ; OSMF Licence FAQ https://osmfoundation.org/wiki/Licence_and_Legal_FAQ | OpenStreetMap Foundation (search summary) | Tiles from tile.openstreetmap.org need attribution; heavy use needs permission; prefetch / "save area for offline" is prohibited, so the service worker does not cache tiles. |
+| G4 | Leaflet 1.9.4, npm tarball (sha1 checked against the registry) | Volodymyr Agafonkin et al., BSD-2-Clause (`web/vendor/leaflet/LICENSE`) | Map library, vendored and loaded only when the map opens. |
+
 ## Nepal / Terai context (README "problem" section)
 
 | ID | Source | Publisher, date | Exact claim used |
@@ -65,3 +74,5 @@ Every fact, number, threshold or formula in the code, UI or README traces to a r
 | numpy, pandas, scikit-learn, matplotlib, requests, pytest, jupyter | BSD/MIT-style | Data pipeline, model, tests, notebook. |
 | thermofeel 2.3.0 (ECMWF) | Apache-2.0 | Reference implementation for the WBGT tests. |
 | Mukta font (Google Fonts, Ek Type) | SIL OFL 1.1 | Latin + Devanagari typeface. |
+| Leaflet 1.9.4 | BSD-2-Clause | Map panel. |
+| shapely | BSD-3-Clause | Builds the Terai outline (dev only). |

@@ -21,6 +21,7 @@
 <link rel="modulepreload" href="heat.js">
 <link rel="modulepreload" href="model.js">
 <link rel="modulepreload" href="advice.js">
+<link rel="modulepreload" href="geo.js">
 <link rel="preload" href="data/cities.json" as="fetch" crossorigin>
 <link rel="preload" href="i18n/en.json" as="fetch" crossorigin>
 <link rel="preload" href="i18n/ne.json" as="fetch" crossorigin>
@@ -49,8 +50,17 @@
   <section id="stepWhere" class="step" aria-labelledby="whereH">
     <h2 id="whereH"><span class="num" aria-hidden="true">1</span> <span data-i18n="step_where"></span></h2>
     <div id="cityGrid" class="city-grid"></div>
-    <button id="geoBtn" class="wide ghost" type="button"><span aria-hidden="true">⌖</span> <span data-i18n="use_location"></span></button>
-    <p id="geoMsg" class="msg" role="status" aria-live="polite"></p>
+    <button id="mapBtn" class="wide ghost" type="button" aria-controls="mapPanel"><span aria-hidden="true">⌖</span> <span data-i18n="choose_on_map"></span></button>
+    <div id="mapPanel" class="map-panel" hidden>
+      <div id="map" role="application" data-i18n-aria="map_hint"></div>
+      <p id="mapStatus" class="msg map-status" role="status" aria-live="polite"></p>
+      <div class="map-actions">
+        <button id="mapGps" type="button" class="pill"><span aria-hidden="true">◎</span> <span data-i18n="use_gps"></span></button>
+        <button id="mapCentre" type="button" class="pill"><span aria-hidden="true">✛</span> <span data-i18n="pin_center"></span></button>
+      </div>
+      <button id="mapUse" type="button" class="wide" disabled><span data-i18n="use_this_place"></span></button>
+      <button id="mapClose" type="button" class="wide ghost"><span data-i18n="map_close"></span></button>
+    </div>
   </section>
 
   <section id="stepWork" class="step" aria-labelledby="workH">

@@ -1,6 +1,7 @@
 // ShramSafe front end. No framework, no build step.
 import { wbgtLiljegren, cosZenith, advice, heatCategory, QT_TO_L } from "./heat.js";
 import { correct } from "./model.js";
+import { insideTerai, nearestTown, round2 } from "./geo.js";
 import { hourLabel as hourLabelFor, headlineText as headlineFor, newWorkerHours, numFor, UNACCLIMATIZED_LIMIT_C, WORK_START, WORK_END } from "./advice.js";
 
 const NPT_MIN = 345; // Nepal Time = UTC+05:45
@@ -244,27 +245,27 @@ function showFlow() {
   if (ready) S.editing = false;
 }
 
-function useLocation() {
-  if (!("geolocation" in navigator)) { $("geoMsg").textContent = t("geo_unavailable"); return; }
-  $("geoMsg").textContent = t("locating");
-  navigator.geolocation.getCurrentPosition((pos) => {
-    const { latitude: la, longitude: lo } = pos.coords;
-    let best = null, bestKm = Infinity;
-    for (const c of S.cities) {
-      const km = haversine(la, lo, c.lat, c.lon);
-      if (km < bestKm) { bestKm = km; best = c; }
-    }
-    $("geoMsg").textContent = t("geo_picked", { city: S.lang === "ne" ? best.name_ne : best.name_en, km: num(Math.round(bestKm)) });
-    // forecast for the exact spot (rounded to ~1 km, kept only on this device); correction uses the nearest town
-    chooseCity(best.id, { lat: Math.round(la * 100) / 100, lon: Math.round(lo * 100) / 100, km: Math.round(bestKm) });
-  }, (err) => {
-    $("geoMsg").textContent = err.code === 1 ? t("geo_denied") : t("geo_unavailable");
-  }, { timeout: 10000, maximumAge: 600000 });
+const cityName = (c) => (S.lang === "ne" ? c.name_ne : c.name_en);
+const loadTerai = () => (S.teraiP ||= getJSON("data/terai.json").catch(() => { S.teraiP = null; return null; }));
+
+/** A point chosen on the map (or from a link): forecast for that spot, AI correction from the nearest town. */
+function pickPoint(lat, lon) {
+  lat = round2(lat); lon = round2(lon);
+  const { city, km } = nearestTown(lat, lon, S.cities);
+  chooseCity(city.id, { lat, lon, km: Math.round(km) });
 }
-function haversine(a1, o1, a2, o2) {
-  const R = 6371, r = Math.PI / 180;
-  const x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
+
+async function openMapPanel() {
+  const terai = await loadTerai();
+  if (!terai) { $("mapStatus").textContent = t("map_offline"); $("mapPanel").hidden = false; return; }
+  const m = await import("./map.js");
+  S.mapMod = m;
+  await m.openMap({
+    panel: $("mapPanel"), mapEl: $("map"), status: $("mapStatus"), useBtn: $("mapUse"),
+    terai, cities: S.cities, t, num, cityName, reduceMotion, start: S.custom,
+    onPick: (p) => { pickPoint(p.lat, p.lon); },
+  });
+  $("mapPanel").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
 }
 
 // ---------------------------------------------------------------- answer
@@ -626,6 +627,9 @@ function syncURL() {
     const u = new URL(location.href);
     if (S.city) u.searchParams.set("city", S.city); else u.searchParams.delete("city");
     if (S.work) u.searchParams.set("work", S.work); else u.searchParams.delete("work");
+    // a place picked on the map travels with the link (rounded to ~1 km) so the crew sees the same site
+    if (S.custom) { u.searchParams.set("lat", S.custom.lat); u.searchParams.set("lon", S.custom.lon); }
+    else { u.searchParams.delete("lat"); u.searchParams.delete("lon"); }
     u.searchParams.set("lang", S.lang);
     history.replaceState(null, "", u);
   } catch { /* file:// or old browser */ }
@@ -637,7 +641,8 @@ async function shareLink() {
   try {
     if (navigator.share) { await navigator.share({ title: "ShramSafe", text: $("headline").textContent, url }); return; }
   } catch { return; /* cancelled */ }
-  try { await navigator.clipboard.writeText(url); $("shareMsg").textContent = t("link_copied"); }
+  const note = S.custom ? " " + t("link_has_place") : "";
+  try { await navigator.clipboard.writeText(url); $("shareMsg").textContent = t("link_copied") + note; }
   catch { $("shareMsg").textContent = url; }
 }
 
@@ -649,6 +654,7 @@ async function init() {
   if (q.get("city")) S.city = q.get("city");
   if (q.get("work")) S.work = q.get("work");
   try { S.custom = q.get("city") ? null : JSON.parse(store.get("custom") || "null"); } catch { S.custom = null; }
+  const qLat = parseFloat(q.get("lat")), qLon = parseFloat(q.get("lon"));
 
   // only strings and towns are needed to draw the first screen; the model loads after it
   const [en, ne, cities] = await Promise.all([getJSON("i18n/en.json"), getJSON("i18n/ne.json"), getJSON("data/cities.json")]);
@@ -656,12 +662,26 @@ async function init() {
   S.cities = cities.cities;
   if (S.city && !S.cities.some((c) => c.id === S.city)) { S.city = null; S.custom = null; }
   if (S.work && !WORKLOADS.includes(S.work)) S.work = null;
+  // ?lat=&lon= is used only if it lies inside the Terai outline
+  if (Number.isFinite(qLat) && Number.isFinite(qLon) && insideTerai(qLat, qLon, await loadTerai())) {
+    const lat = round2(qLat), lon = round2(qLon);
+    const { city, km } = nearestTown(lat, lon, S.cities);
+    S.city = city.id;
+    S.custom = { lat, lon, km: Math.round(km) };
+    store.set("custom", JSON.stringify(S.custom));
+  } else if (q.has("lat") || q.has("lon")) {
+    S.custom = null;
+  }
   if (S.city) store.set("city", S.city);
   if (S.work) store.set("work", S.work);
 
   $("langBtn").onclick = () => { S.lang = S.lang === "en" ? "ne" : "en"; store.set("lang", S.lang); syncURL(); buildChoosers(); render(); updateSpeakBtn(); };
   $("themeBtn").onclick = () => { setTheme(S.theme === "dark" ? "light" : "dark"); render(); };
-  $("geoBtn").onclick = useLocation;
+  $("mapBtn").onclick = openMapPanel;
+  $("mapUse").onclick = () => S.mapMod?.confirmPick();
+  $("mapGps").onclick = () => S.mapMod?.useGps();
+  $("mapCentre").onclick = () => S.mapMod?.pinCentre();
+  $("mapClose").onclick = () => { S.mapMod?.closeMap(); $("mapPanel").hidden = true; $("mapBtn").focus(); };
   $("chipCity").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWhere").scrollIntoView(); };
   $("chipWork").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWork").scrollIntoView(); };
   $("posterBtn").onclick = () => window.print();
