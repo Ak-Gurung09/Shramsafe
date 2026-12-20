@@ -1,5 +1,8 @@
 """Screenshot the site with headless Chromium (Playwright) into docs/screenshots/.
 
+Saves only the images the README uses, but still opens every width x language x theme
+(with and without replay) to catch page errors and sideways scrolling.
+
 Usage: python -m http.server 8765 -d web &   then   python scripts/screenshots.py
 Set PW_CHROMIUM to a Chromium/headless-shell binary if Playwright's own is not installed.
 """
@@ -43,31 +46,26 @@ def main():
                     sw = page.evaluate("document.documentElement.scrollWidth")
                     if sw > width:
                         problems.append(f"horizontal scroll at {width}px ({lang},{theme}): scrollWidth={sw}")
-                    shoot(page, f"w{width}_{lang}_{theme}")
                     page.click("#replayBtn")
                     page.wait_for_selector(".banner.replay", timeout=10000)
                     page.wait_for_timeout(1500)
                     page.evaluate("window.scrollTo(0,0)")
                     page.wait_for_timeout(300)
-                    shoot(page, f"w{width}_{lang}_{theme}_replay")
+                    sw = page.evaluate("document.documentElement.scrollWidth")
+                    if sw > width:
+                        problems.append(f"horizontal scroll at {width}px ({lang},{theme}, replay): scrollWidth={sw}")
                     if width == 1280 and lang == "en" and theme == "light":
                         page.evaluate("window.scrollTo(0,0)")
                         shoot(page, "hero_desktop_replay", full=False)
-                        page.emulate_media(media="print")
-                        page.set_viewport_size({"width": 794, "height": 1123})  # A4 at 96 dpi
-                        shoot(page, "poster_print_preview")
-                        page.pdf(path=str(OUT / "poster_example.pdf"), format="A4", print_background=True)
-                        page.emulate_media(media="screen")
-                        page.set_viewport_size({"width": width, "height": height})
                     if width == 360 and lang == "en" and theme == "light":
                         page.evaluate("window.scrollTo(0,0)")
                         shoot(page, "hero_mobile_top", full=False)  # README hero: first phone screen
-                        page.locator("#answer").screenshot(path=str(OUT / "hero_mobile_replay.png"))
                     if width == 360 and theme == "light":
                         with page.expect_download() as dl:
                             page.click("#shareBtn")
-                        dl.value.save_as(str(OUT / f"share_image_{lang}_replay.png"))
-                        print("saved share image", lang)
+                        if lang == "ne":  # both languages are downloaded (checks it works); README shows Nepali
+                            dl.value.save_as(str(OUT / "share_image_ne_replay.png"))
+                            print("saved share image ne")
                     ctx.close()
         # link-preview image for WhatsApp/Viber (Open Graph), a real screenshot of the replay screen
         ctx = browser.new_context(viewport={"width": 1200, "height": 630})
@@ -83,7 +81,7 @@ def main():
         print("saved web/og.png")
         ctx.close()
         # "Choose on map" panel: GPS mocked to a spot in Rupandehi so a pin is shown
-        for width, height, scale in ((360, 780, 2), (1280, 860, 1)):
+        for width, height, scale in ((1280, 860, 1),):
             ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=scale,
                                       geolocation={"latitude": 27.62, "longitude": 83.41}, permissions=["geolocation"])
             ctx.add_init_script("localStorage.setItem('shramsafe.theme','light');localStorage.setItem('shramsafe.lang','en');")
@@ -96,7 +94,7 @@ def main():
             page.wait_for_load_state("networkidle")
             page.wait_for_timeout(1200)
             page.add_style_tag(content=".top{position:static}")  # keep the sticky header out of element shots
-            page.locator("#mapPanel" if width == 360 else "#stepWhere").screenshot(path=str(OUT / f"map_panel_{width}.png"))
+            page.locator("#stepWhere").screenshot(path=str(OUT / f"map_panel_{width}.png"))
             print(f"saved docs/screenshots/map_panel_{width}.png")
             ctx.close()
         # "New to this heat?" on the replay day: dots on the dial, legend entry and hour-card note
@@ -130,13 +128,6 @@ def main():
         page.clock.run_for(15 * 60 * 1000 + 2000)
         page.screenshot(path=str(OUT / "timer_360.png"))
         print("saved docs/screenshots/timer_360.png")
-        ctx.close()
-                # first-run screen (no saved choices) at phone width
-        ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
-        page = ctx.new_page()
-        page.goto(URL, wait_until="networkidle")
-        page.wait_for_timeout(800)
-        shoot(page, "w360_en_firstrun")
         ctx.close()
         browser.close()
     if problems:
