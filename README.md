@@ -3,7 +3,7 @@
 **Hour-by-hour heat safety for outdoor workers in Nepal's Terai.**
 Pick your town and your kind of work. ShramSafe says which hours of today and tomorrow are safe, how many minutes to work and rest each hour, and how much water to drink, in Nepali or English.
 
-[**Live demo**](https://TODO-github-username.github.io/shramsafe/) <!-- TODO: replace after enabling GitHub Pages --> · [Notebook](model/shramsafe.ipynb) · Demo video: TODO · [Sources](docs/SOURCES.md)
+[**Live demo**](https://ak-gurung09.github.io/Shramsafe/) · [Notebook](model/shramsafe.ipynb) · Demo video: TODO · [Sources](docs/SOURCES.md)
 
 <p align="center">
   <img src="docs/screenshots/hero_mobile_replay.png" alt="ShramSafe answer screen on a phone: headline, 24-hour day dial and hourly advice for a real hot day" width="300">
