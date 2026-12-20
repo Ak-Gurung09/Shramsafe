@@ -1,0 +1,27 @@
+# Decisions
+
+One line of reasoning each. IDs are referenced from code and docs.
+
+- **D1 Metric: outdoor WBGT (Liljegren), person in the sun.** WBGT is the NIOSH/ISO occupational metric and every Liljegren input is available from Open-Meteo; sun-exposed is the conservative case for outdoor workers.
+- **D2 Port, not import, thermofeel.** The browser needs the same formula in JS; a line-by-line numpy port is easy to mirror and is tested against thermofeel's own reference vectors.
+- **D3 Instantaneous radiation (`*_instant`).** Liljegren needs radiation at the same moment as the sun angle; Open-Meteo's default radiation is a preceding-hour mean.
+- **D4 Day-ahead forecasts from the Previous Runs API, not the Historical Forecast API.** The Historical Forecast API stitches the first hours of each run (near-analysis), so training on it would overstate forecast skill; `*_previous_day1` is the forecast issued ~24 h earlier, which matches "tomorrow" in the app.
+- **D5 Seasons: train 2024, validate 2025, test 2026.** Previous Runs data starts in 2024, giving exactly three hot seasons; split by time, test touched once.
+- **D6 Hot season = April–September.** Pre-monsoon dry heat (Apr–Jun) and humid monsoon heat (Jul–Sep) both raise WBGT; brick-kiln season overlaps April–May. Chosen before looking at model results; the notebook shows monthly WBGT to justify it.
+- **D7 Target = ERA5 reanalysis, not stations.** It is the only free, no-key, hourly, gap-free "truth" for all ten towns; limitation stated in README.
+- **D8 No "recent observed bias" feature.** ERA5 arrives ~5 days late, so the live app could not compute it; using it in training would leak information the deployed model never has.
+- **D9 Guidance table: NIOSH 2016 Table 8-1, as published.** It is public, gives minutes of work and rest per hour plus water, and is printed in the NIOSH criteria document; the ACGIH table is copyrighted (S8).
+- **D10 Four work cards mapped conservatively.** OSHA's four workload classes (180/300/415/520 W) map to the lowest Table 8-1 class whose metabolic rate is at least as high: Light→Easy 250 W, Moderate→Moderate 425 W, Heavy→Moderate 425 W, Very heavy→Hard 600 W. No thresholds are interpolated.
+- **D11 Four user bands from work minutes.** 60 min work = "Work normally"; 40–50 = "Short breaks"; 30 = "Half work, half rest"; ≤ 20 = "Mostly rest". This only groups the table's own values for display; every hour also shows the exact minutes.
+- **D12 Below 78 °F WBGT the table gives no limit.** The app says "no work/rest limit in the guideline" and shows NIOSH's general "drink water often" advice instead of inventing numbers.
+- **D13 Water shown as glasses.** Table 8-1 quarts converted with 1 US qt = 946 ml and NIOSH's 1 cup = 8 oz (≈ 237 ml): 0.5 qt = 2 glasses, 0.75 qt = 3, 1 qt = 4.
+- **D14 Model risk categories = Table 8-1 rows (6 classes, workload-independent).** "Dangerous hour" = actual row ≥ 82 °F (27.8 °C), where moderate work already needs rest; "shown as safe" = predicted below 78 °F. Fixed before training.
+- **D15 Model choice by validation MAE only.** Candidates: per-3-hour-block ridge (4 alphas) and two small gradient-boosting configs; chosen model is refit on 2024+2025 and scored on 2026 once.
+- **D16 All methods scored on the same hours.** Rows where persistence or climatology is missing are dropped for every method.
+- **D17 Climatology baseline from ERA5 2014–2023 only.** Years before any model year, so it never sees validation or test data.
+- **D18 Times: request UTC, convert to Nepal Time (UTC+05:45).** Open-Meteo values are on UTC hours, so local values fall at hh:45; dial segment "h to h+1" shows the value valid at h:45 (no interpolation).
+- **D19 Nepali time words.** बिहान 04–12, दिउँसो 12–16, बेलुका 16–19, राति 19–04, Devanagari digits, "बजे" after the hour, following DHM bulletin usage ("दिउँसो ०३:०० बजे") and CLDR day-period ranges; to be checked by the team's Nepali speaker.
+- **D20 Static site, ES modules, no build.** Fast on 3G, deployable on GitHub Pages, testable with `node --test`.
+- **D21 Offline fallback = real saved forecast.** `snapshot.json` is a real Open-Meteo forecast saved at build time; the banner says when it was fetched. If it no longer covers today, the app says which date it is showing.
+- **D22 Working folder inside `~/Downloads/garmi`.** The team created this folder; the parent `CLAUDE.md` (about Rust game tools) is unrelated and was ignored.
+- **D23 Read-aloud only with a matching voice.** Hidden if the device has no voice for the chosen language, so Nepali text is never read by an English voice.

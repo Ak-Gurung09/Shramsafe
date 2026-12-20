@@ -1,0 +1,15 @@
+{
+  "_source": "Coordinates and elevation: GeoNames via the Open-Meteo Geocoding API (geonames id per city), queried 2026-12-20. Nepali names: see docs/SOURCES.md.",
+  "cities": [
+    {"id": "mahendranagar", "name_en": "Mahendranagar", "name_ne": "महेन्द्रनगर", "district": "Kanchanpur", "lat": 28.96399, "lon": 80.17715, "elev_m": 218, "geonames": 1283095},
+    {"id": "dhangadhi", "name_en": "Dhangadhi", "name_ne": "धनगढी", "district": "Kailali", "lat": 28.70159, "lon": 80.58991, "elev_m": 183, "geonames": 1283467},
+    {"id": "nepalgunj", "name_en": "Nepalgunj", "name_ne": "नेपालगञ्ज", "district": "Banke", "lat": 28.05, "lon": 81.61667, "elev_m": 150, "geonames": 6941099},
+    {"id": "butwal", "name_en": "Butwal", "name_ne": "बुटवल", "district": "Rupandehi", "lat": 27.69121, "lon": 83.45251, "elev_m": 141, "geonames": 1283562},
+    {"id": "bhairahawa", "name_en": "Bhairahawa", "name_ne": "भैरहवा", "district": "Rupandehi", "lat": 27.5, "lon": 83.45, "elev_m": 107, "geonames": 1283621},
+    {"id": "bharatpur", "name_en": "Bharatpur", "name_ne": "भरतपुर", "district": "Chitwan", "lat": 27.68027, "lon": 84.43647, "elev_m": 206, "geonames": 1283613},
+    {"id": "birgunj", "name_en": "Birgunj", "name_ne": "वीरगञ्ज", "district": "Parsa", "lat": 27.01736, "lon": 84.88047, "elev_m": 89, "geonames": 1283581},
+    {"id": "janakpur", "name_en": "Janakpur", "name_ne": "जनकपुरधाम", "district": "Dhanusha", "lat": 26.72882, "lon": 85.92628, "elev_m": 83, "geonames": 1283318},
+    {"id": "rajbiraj", "name_en": "Rajbiraj", "name_ne": "राजविराज", "district": "Saptari", "lat": 26.53968, "lon": 86.74796, "elev_m": 89, "geonames": 1282884},
+    {"id": "biratnagar", "name_en": "Biratnagar", "name_ne": "विराटनगर", "district": "Morang", "lat": 26.45505, "lon": 87.27007, "elev_m": 74, "geonames": 1283582}
+  ]
+}
