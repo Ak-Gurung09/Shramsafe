@@ -40,7 +40,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 <tr><td><b>Who it is for</b></td><td>Workers at brick-making factories, farm workers and other outdoor workers in the 20 Terai districts, and the supervisors who plan their shifts</td></tr>
 <tr><td><b>What it gives</b></td><td>Safe and risky hours, work/rest minutes per hour (NIOSH Table 8-1), water in glasses, in Nepali or English</td></tr>
 <tr><td><b>The AI part</b></td><td>A model that corrects the forecast's repeating errors: average error <b>1.01 °C</b> WBGT vs <b>1.52 °C</b> for the raw forecast</td></tr>
-<tr><td><b>Safety gain</b></td><td>Dangerous hours under-warned: <b>32 %</b> vs <b>58 %</b> with the raw forecast (test season Apr–Sep 2026)</td></tr>
+<tr><td><b>Safety gain</b></td><td>With a 1 °C safety margin on top of the AI estimate, dangerous hours under-warned: <b>10 %</b> vs <b>58 %</b> with the raw forecast (test season Apr–Sep 2026). The price: 25 % of safe hours get a limit they didn't need</td></tr>
 <tr><td><b>How it runs</b></td><td>A static website: everything runs in the browser, works offline, no server, no API key</td></tr>
 </table>
 
@@ -80,6 +80,8 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 
 **For the crew:** one tap prints an A4 bilingual schedule, or makes a picture to send to a WhatsApp/Viber group. One supervisor's phone can protect workers who have no smartphone.
 
+**For supervisors:** on any day with limits, a "plan the shift" note gives the best hours for heavy work, the total rest the crew needs between 5 am and 8 pm, and a reminder that breaks only protect workers if they don't cost pay. It is printed on the poster too.
+
 ## Features
 
 <table>
@@ -113,7 +115,7 @@ Marks hours above OSHA's lower limit for workers not yet used to heat, with NIOS
 <td valign="top">
 
 ### 🖨️ Crew poster and share image
-An A4 bilingual schedule to print, or a picture for a WhatsApp/Viber group, in English or Nepali.
+An A4 bilingual schedule to print, with the supervisor's shift note and a QR code that opens the live forecast for the same town and work type. Or a picture for a WhatsApp/Viber group, in English or Nepali.
 
 <p align="center"><img src="docs/screenshots/share_image_ne_replay.png" alt="Share image in Nepali with the day's schedule for heavy work in Nepalgunj" width="230"></p>
 
@@ -154,21 +156,25 @@ Weather forecasts make errors that repeat by place, hour and season. We trained 
 
 - **Chosen by validation:** gradient boosting (200 trees of depth ≤ 3). Validation MAE 0.871 °C, vs 0.873 for the best ridge and 1.285 for the raw forecast.
 - **Runs in the browser** from a 148 KB JSON file (35 KB gzipped). The JS output equals Python to 1e-6 (tested).
+- **Safety margin, also chosen on validation:** the app looks up work and rest with the AI estimate **+ 1.0 °C**, the 80th percentile of the model's 2025 working-hour errors, so real heat stress was at or below it in 4 of 5 working hours. On 2025 this cut under-warned dangerous hours from 28 % to 8 %. The app still shows the best estimate as the number ([D42](docs/DECISIONS.md)).
 
 ### Test results (Apr–Sep 2026)
 
-| Method | Avg. error, WBGT °C (MAE) | Right heat row | Dangerous hours shown as no limit | Dangerous hours under-warned |
-|---|:---:|:---:|:---:|:---:|
-| **ShramSafe AI** | **1.01** | **64.8%** | **0.3%** | **32.2%** |
-| Raw forecast (Open-Meteo, 1 day ahead) | 1.52 | 49.6% | 2.2% | 57.9% |
-| Same hour yesterday (ERA5) | 1.14 | 61.3% | 0.8% | 32.3% |
-| Normal for the date (ERA5 2014–23) | 1.30 | 55.4% | 0.4% | 46.9% |
+| Method | Avg. error, WBGT °C (MAE) | Right heat row | Dangerous hours shown as no limit | Dangerous hours under-warned | Safe hours shown with a limit |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **ShramSafe AI + 1 °C margin (what the app uses)** | 1.18 | 56.5% | **0.05%** | **9.9%** | 24.6% |
+| ShramSafe AI, no margin | **1.01** | **64.8%** | 0.3% | 32.2% | 11.5% |
+| Raw forecast (Open-Meteo, 1 day ahead) | 1.52 | 49.6% | 2.2% | 57.9% | 4.3% |
+| Same hour yesterday (ERA5) | 1.14 | 61.3% | 0.8% | 32.3% | 16.0% |
+| Normal for the date (ERA5 2014–23) | 1.30 | 55.4% | 0.4% | 46.9% | 23.7% |
 
 <details>
 <summary><b>What the columns mean</b></summary>
 
 - **Dangerous hour:** real WBGT ≥ 82 °F (27.8 °C), where moderate work already needs rest breaks.
 - **Shown as no limit:** predicted below the table (< 78 °F).
+- **Under-warned:** shown in a lower heat row than really happened.
+- **Safe hours shown with a limit:** real WBGT below the table, but the app asks for rest breaks. This is the cost of the margin: lost work time, not danger.
 - **Same hour yesterday** needs ERA5, which arrives about 5 days late, so a live app cannot use it.
 
 </details>
@@ -177,7 +183,7 @@ Weather forecasts make errors that repeat by place, hour and season. We trained 
 > **Where it is weak**
 > - Errors are largest in Bharatpur (1.15 °C).
 > - In Butwal the model is not better than "same hour yesterday" (1.14 vs 1.12 °C), a baseline a live app cannot use.
-> - It still shows a lower heat row than reality for 32% of dangerous hours (raw forecast: 58%).
+> - Even with the safety margin, it shows a lower heat row than reality for 10% of dangerous hours (raw forecast: 58%). The margin roughly doubles the safe hours that get a limit (11% → 25%).
 > - Daytime hours (7 am–3 pm), when most outdoor work happens, have the largest errors: 1.2–1.3 °C, vs about 0.8–0.9 °C at night (notebook, error by hour).
 
 ## What makes it different
@@ -224,7 +230,7 @@ model/
   src/                 heat.py, fetch.py, train.py, export.py
   tests/               pytest, incl. thermofeel reference cases
 scripts/             screenshots, accessibility audit, Terai outline builder
-docs/                SOURCES, DECISIONS, RESEARCH, screenshots
+docs/                SOURCES, DECISIONS, RESEARCH, PILOT (field-test kit), screenshots
 .github/workflows/   Pages deploy (tests first) and the daily forecast snapshot
 ```
 
@@ -247,6 +253,9 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 - WBGT is computed for a person in the sun. Shade lowers it; heavy clothing raises the risk.
 - Table 8-1 comes from US military guidance (via NIOSH) and gives nothing below 78 °F WBGT. The app says so instead of inventing numbers.
 - General guidance, not medical advice.
+- **Knowing is not the same as being able to rest.** If a break costs a worker pay, the advice may not be followed. The app cannot change how work is paid; the supervisor note and the [pilot kit](docs/PILOT.md) say so plainly.
+- **Not yet tested with a real crew.** All results above compare forecasts with weather data. Whether crews actually rest, and what it costs them, is what the [pilot kit](docs/PILOT.md) is for.
+- **Reach depends on people.** A worker in the Terai will not find a website alone. It needs a ward office, an employer, an NGO or a future SMS/voice channel to pass it on; the printed poster with its QR code is the first step.
 - The Nepali text is machine-drafted (every string is listed for review in `web/i18n/ne.json` `_review_keys`).
 - The model was trained and tested on April–September only. October turned out about as hot as April in the data, and the app runs year-round, so accuracy outside April–September is not validated.
 - During development a debug run on four towns printed test-season numbers before the final run; nothing was changed after it ([DECISIONS D24](docs/DECISIONS.md)).
@@ -254,14 +263,14 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 ## Next steps
 
 1. SMS or voice-call alerts for feature phones, sent the evening before a hot day.
-2. Pilot with one ward office and a few brick-making factories: printed posters, feedback on the wording.
+2. Run the [pilot kit](docs/PILOT.md) with one ward office or brick-making factory: did breaks happen, did anyone fall ill, was pay lost.
 3. Correct against DHM station observations where they can be obtained.
-4. Bikram Sambat dates in Nepali mode, a QR code on the printed poster, and a validated "working in shade" option.
+4. Bikram Sambat dates in Nepali mode and a validated "working in shade" option.
 
 ## Built with
 
 - **AI tools:** Made with Claude by Anthropic. [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5) wrote the code, trained and tested the model, and wrote the docs and screenshot scripts during the hackathon, directed and reviewed by the team.
-- **Libraries:** numpy, pandas, scikit-learn, matplotlib, requests, pytest, Jupyter; ECMWF thermofeel (Apache-2.0) as the WBGT reference in tests; Playwright for screenshots. No front-end framework.
+- **Libraries:** numpy, pandas, scikit-learn, matplotlib, requests, pytest, Jupyter; ECMWF thermofeel (Apache-2.0) as the WBGT reference in tests; Leaflet (BSD-2) for the map and qrcode-generator (MIT) for the poster QR code, both vendored; Playwright for screenshots. No front-end framework.
 - **Font:** Mukta (Ek Type, SIL OFL).
 - **Data:** Open-Meteo (CC BY 4.0), ERA5 (Copernicus C3S), GeoNames.
 

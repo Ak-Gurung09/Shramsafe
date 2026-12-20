@@ -80,8 +80,7 @@
   "how_table_method": "Method",
   "how_table_mae": "Average error (°C)",
   "how_table_acc": "Right heat row",
-  "how_table_miss": "Dangerous hours shown as no limit",
-  "m_model": "ShramSafe AI",
+  "m_model": "ShramSafe AI, no margin",
   "m_raw_forecast": "Raw forecast",
   "m_persistence": "Same hour yesterday",
   "m_climatology": "Normal for the date",
@@ -148,5 +147,17 @@
   "timer_no_rest": "No rest limit this hour. Water reminder every 15 minutes.",
   "timer_keep_open": "Keep this page open: the phone beeps and vibrates when it is time to switch or drink.",
   "install_app": "Install on this phone",
-  "snapshot_town_note": "(The saved forecast is for {city}, not your exact spot.)"
+  "snapshot_town_note": "(The saved forecast is for {city}, not your exact spot.)",
+  "wbgt_margin": "(+{m} °C safety margin)",
+  "m_model_safe": "ShramSafe AI + safety margin (used)",
+  "how_table_under": "Dangerous hours under-warned",
+  "how_table_fa": "Safe hours shown with a limit",
+  "boss_title": "For supervisors: plan the shift",
+  "boss_cool": "Best hours for {work} work: {windows}.",
+  "boss_no_cool": "Every hour from 5 am to 8 pm needs extra rest for {work} work.",
+  "boss_rest": "Rest the crew needs between 5 am and 8 pm: about {h} hours in total.",
+  "boss_shifts": "Nepal's 2024 heat-wave plan (NDRRMA) asks that daily-wage workers can work in morning and evening shifts.",
+  "boss_pay": "Breaks only protect workers if they can take them without losing pay.",
+  "list_and": " and ",
+  "poster_qr": "Scan for the live forecast"
 }

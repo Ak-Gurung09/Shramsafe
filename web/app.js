@@ -3,7 +3,7 @@ import { wbgtLiljegren, cosZenith, advice, heatCategory, QT_TO_L } from "./heat.
 import { correct } from "./model.js";
 import { insideTerai, nearestTown, round2 } from "./geo.js";
 import { hourLabel as hourLabelFor, headlineText as headlineFor, newWorkerHours, numFor, UNACCLIMATIZED_LIMIT_C, WORK_START, WORK_END,
-  timerPlan, phaseAt, clock } from "./advice.js";
+  timerPlan, phaseAt, clock, coolWindows, restMinutes } from "./advice.js";
 
 const NPT_MIN = 345; // Nepal Time = UTC+05:45
 const VARS = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "wind_speed_10m", "surface_pressure",
@@ -141,8 +141,10 @@ function processHourly(hourly, city, point = city) {
     h.wbgt_fcst = wbgtLiljegren(h.temperature_2m, h.relative_humidity_2m, h.surface_pressure, h.wind_speed_10m,
       h.shortwave_radiation_instant, h.direct_radiation_instant, cz);
     const wbgt = correct(S.weights, h, city.id, lp.doy, lp.hour);
+    // advice is looked up with a safety margin on top of the AI estimate (docs/DECISIONS.md D42)
+    const plan = S.weights && Number.isFinite(wbgt) ? wbgt + (S.weights.safety_margin_c || 0) : wbgt;
     if (!days.has(lp.date)) days.set(lp.date, new Array(24).fill(null));
-    days.get(lp.date)[lp.hour] = { wbgt, raw: h.wbgt_fcst, temp: h.temperature_2m };
+    days.get(lp.date)[lp.hour] = { wbgt, plan, raw: h.wbgt_fcst, temp: h.temperature_2m };
   }
   return days;
 }
@@ -306,7 +308,7 @@ function currentDay() {
   if (S.forecast.days.has(wanted)) {
     const hs = S.forecast.days.get(wanted);
     // the model was trained and tested on ~1-day-ahead forecasts only: from day 3 on show the raw forecast
-    return { date: wanted, hours: S.day >= 2 ? hs.map((h) => (h ? { ...h, wbgt: h.raw } : null)) : hs, note: "", raw: S.day >= 2 };
+    return { date: wanted, hours: S.day >= 2 ? hs.map((h) => (h ? { ...h, wbgt: h.raw, plan: h.raw } : null)) : hs, note: "", raw: S.day >= 2 };
   }
   // saved snapshot older than today: show its latest complete days
   const full = [...S.forecast.days.entries()].filter(([, hs]) => hs.every(Boolean));
@@ -316,7 +318,8 @@ function currentDay() {
 }
 
 function adviceFor(hours) {
-  return hours.map((h) => (h && Number.isFinite(h.wbgt) ? { ...advice(h.wbgt, S.work), wbgt: h.wbgt, temp: h.temp } : null));
+  return hours.map((h) => (h && Number.isFinite(h.wbgt)
+    ? { ...advice(h.plan ?? h.wbgt, S.work), wbgt: h.wbgt, plan: h.plan ?? h.wbgt, temp: h.temp } : null));
 }
 
 function headlineText(adv) {
@@ -382,13 +385,43 @@ function render() {
   drawLegend(isToday);
   drawHourCard(adv);
   drawNowCard(adv, isToday);
+  drawBossCard(adv);
   drawMetrics();
   $("nwToggle").checked = S.newWorker;
   $("footTime").textContent = S.mode === "replay"
     ? t("footer_replay", { date: fmtDate(day.date) })
     : t("footer_forecast", { time: S.forecast ? fmtDateTime(S.forecast.fetched) : "—" }) + " · Open-Meteo best_match" + (S.forecast?.mode === "snapshot" ? " (saved)" : "");
   buildPoster(day, adv, city);
+  S.posterArgs = [day, adv, city];
+  if (S.qrFor !== posterURL()) (window.requestIdleCallback || setTimeout)(() => ensureQR().then(rebuildPoster));
 }
+
+// ---------------------------------------------------------------- QR code on the poster
+/** The page for this town and work type, in Nepali, so anyone can scan the printed poster. */
+function posterURL() {
+  const u = new URL(location.origin + location.pathname);
+  if (S.city) u.searchParams.set("city", S.city);
+  if (S.work) u.searchParams.set("work", S.work);
+  if (S.custom) { u.searchParams.set("lat", S.custom.lat); u.searchParams.set("lon", S.custom.lon); }
+  u.searchParams.set("lang", "ne");
+  return u.toString();
+}
+
+/** Make the QR code (vendored qrcode-generator, loaded only when needed). No QR if it can't load. */
+async function ensureQR() {
+  const url = posterURL();
+  if (S.qrFor === url) return;
+  try {
+    const { default: qrcode } = await import("./vendor/qrcode-generator/qrcode.mjs");
+    const q = qrcode(0, "M");
+    q.addData(url);
+    q.make();
+    S.qr = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: url });
+    S.qrFor = url;
+  } catch { S.qr = null; }
+}
+
+function rebuildPoster() { if (S.posterArgs) buildPoster(...S.posterArgs); }
 
 function drawDayStrip() {
   const strip = $("dayStrip");
@@ -398,7 +431,7 @@ function drawDayStrip() {
     const iso = isoDayFromToday(i);
     const hs = S.forecast.days.get(iso);
     if (!hs || hs.filter(Boolean).length < 20) continue; // skip incomplete days
-    const adv = hs.map((h) => (h ? advice(i >= 2 ? h.raw : h.wbgt, S.work) : null));
+    const adv = hs.map((h) => (h ? advice(i >= 2 ? h.raw : (h.plan ?? h.wbgt), S.work) : null));
     const worst = Math.max(...adv.filter(Boolean).map((a) => a.band));
     const restHours = adv.slice(WORK_START, WORK_END).filter((a) => a && a.band > 0).length;
     const label = `${dayName(i, iso)} ${num(Number(iso.slice(8)))}`;
@@ -513,7 +546,7 @@ function hourDetailHTML(a, h, withTimer = false) {
     `<p><b>${wr}</b></p><p>💧 ${waterText(a)}</p>` +
     (S.newWorker && S.nw?.includes(h)
       ? `<p class="nw"><b>${t("newworker_badge", { limit: num(UNACCLIMATIZED_LIMIT_C[S.work]) })}</b> ${t("newworker_rule")}</p>` : "") +
-    `<p class="small">${Number.isFinite(a.temp) ? t("air_temp", { v: num(Math.round(a.temp)) }) + " · " : ""}${t("wbgt_value", { v: num(a.wbgt.toFixed(1)) })} · ${cat}</p>` +
+    `<p class="small">${Number.isFinite(a.temp) ? t("air_temp", { v: num(Math.round(a.temp)) }) + " · " : ""}${t("wbgt_value", { v: num(a.wbgt.toFixed(1)) })}${a.plan > a.wbgt + 0.05 ? " " + t("wbgt_margin", { m: num((a.plan - a.wbgt).toFixed(1)) }) : ""} · ${cat}</p>` +
     (withTimer ? `<button type="button" class="wide timer-start" data-timer><span aria-hidden="true">⏱</span> ${t("timer_start")}</button>` : "");
 }
 
@@ -533,20 +566,47 @@ function drawNowCard(adv, isToday) {
   card.querySelector("[data-timer]")?.addEventListener("click", startTimer);
 }
 
+// ---------------------------------------------------------------- shift plan for supervisors
+/** Lines for supervisors in the current language, or null when no working hour needs extra rest. */
+function bossLines(adv) {
+  const rest = restMinutes(adv);
+  if (!rest) return null;
+  const work = t("work_" + S.work).toLowerCase();
+  const wins = coolWindows(adv).map(([a, b]) => `${hourLabel(a)} – ${hourLabel(b)}`);
+  const hours = Math.round(rest / 30) / 2; // nearest half hour
+  return [
+    wins.length ? t("boss_cool", { work, windows: wins.join(t("list_and")) }) : t("boss_no_cool", { work }),
+    t("boss_rest", { h: num(hours) }),
+    t("boss_shifts"),
+    t("boss_pay"),
+  ];
+}
+
+function drawBossCard(adv) {
+  const lines = bossLines(adv);
+  const card = $("bossCard");
+  card.hidden = !lines;
+  if (lines) card.innerHTML = `<h3>${t("boss_title")}</h3>` + lines.map((l, i) => `<p${i === 3 ? ' class="pay"' : ""}>${l}</p>`).join("");
+}
+
 // ---------------------------------------------------------------- how do we know
 function drawMetrics() {
   const m = S.metrics;
   if (!m) { S.metricsP?.then((v) => { if (v && !S.metrics) { S.metrics = v; drawMetrics(); } }); return; }
   const pct = (x, d = 0) => num((x * 100).toFixed(d)) + "%";
-  const rows = ["model", "raw_forecast", "persistence", "climatology"].map((k) => {
+  const rows = ["model_safe", "model", "raw_forecast", "persistence", "climatology"].filter((k) => m.test_overall[k]).map((k) => {
     const v = m.test_overall[k];
-    return `<tr class="${k === "model" ? "ours" : ""}"><td>${t("m_" + k)}</td><td>${num(v.mae.toFixed(2))}</td><td>${pct(v.cat_acc)}</td><td>${pct(v.danger_shown_safe, 1)}</td></tr>`;
+    return `<tr class="${k === "model_safe" ? "ours" : ""}"><td>${t("m_" + k)}</td><td>${num(v.mae.toFixed(2))}</td><td>${pct(v.cat_acc)}</td>` +
+      `<td>${pct(v.danger_underwarned)}</td><td>${v.false_alarm == null ? "—" : pct(v.false_alarm)}</td></tr>`;
   }).join("");
-  $("metricsTable").innerHTML = `<thead><tr><th>${t("how_table_method")}</th><th>${t("how_table_mae")}</th><th>${t("how_table_acc")}</th><th>${t("how_table_miss")}</th></tr></thead><tbody>${rows}</tbody>`;
+  $("metricsTable").innerHTML = `<thead><tr><th>${t("how_table_method")}</th><th>${t("how_table_mae")}</th><th>${t("how_table_acc")}</th>` +
+    `<th>${t("how_table_under")}</th><th>${t("how_table_fa")}</th></tr></thead><tbody>${rows}</tbody>`;
   const r = m.rows;
   $("metricsNote").textContent = S.lang === "ne"
-    ? `परीक्षण: ${num(m.split.test[0])} अप्रिल–सेप्टेम्बर, १० सहर, ${num(r.test)} घण्टा। "हिजोको सोही घण्टा" ले ERA5 चाहिन्छ, जुन ५ दिन ढिला आउँछ, त्यसैले वास्तविक एपमा प्रयोग गर्न मिल्दैन।`
-    : `Test: April–September ${m.split.test[0]}, 10 towns, ${r.test.toLocaleString()} hours. "Same hour yesterday" needs ERA5, which arrives about 5 days late, so a live app cannot use it.`;
+    ? `परीक्षण: ${num(m.split.test[0])} अप्रिल–सेप्टेम्बर, १० सहर, ${num(r.test)} घण्टा। "हिजोको सोही घण्टा" ले ERA5 चाहिन्छ, जुन ५ दिन ढिला आउँछ, त्यसैले वास्तविक एपमा प्रयोग गर्न मिल्दैन।` +
+      (m.safety_margin ? ` एपले AI को अनुमानमा ${num(m.safety_margin.degC.toFixed(1))} °C थपेर काम/आरामको तालिका हेर्छ: ${num(m.safety_margin.chosen_on[0])} को जाँचमा कामका ५ मध्ये ४ घण्टा वास्तविक गर्मी यसभन्दा कम वा बराबर थियो।` : "")
+    : `Test: April–September ${m.split.test[0]}, 10 towns, ${r.test.toLocaleString()} hours. "Same hour yesterday" needs ERA5, which arrives about 5 days late, so a live app cannot use it.` +
+      (m.safety_margin ? ` The app looks up work and rest with the AI estimate + ${m.safety_margin.degC.toFixed(1)} °C: in the ${m.safety_margin.chosen_on[0]} check, real heat stress was at or below that in 4 of 5 working hours.` : "");
   $("weakText").textContent = S.lang === "ne" ? (m.weak_ne || "") : (m.weak_en || "");
 }
 
@@ -554,20 +614,35 @@ function drawMetrics() {
 function buildPoster(day, adv, city) {
   const both = (k, vars) => { const keep = S.lang; S.lang = "en"; const e = t(k, vars); S.lang = "ne"; const n = t(k, vars); S.lang = keep; return `${e}<br><span lang="ne">${n}</span>`; };
   const bothHour = (h) => { const keep = S.lang; S.lang = "en"; const e = hourLabel(h); S.lang = "ne"; const n = hourLabel(h); S.lang = keep; return `${e} – ${n}`; };
+  // table rows keep both languages on one line so all 24 hours, the supervisor note and the QR fit one A4 page
+  const both1 = (k, vars) => both(k, vars).replace("<br>", " · ");
   let rows = "";
   for (let h = 0; h < 24; h++) {
     const a = adv[h];
     if (!a) continue;
     const ml = a.water_qt == null ? null : a.water_qt * QT_TO_L * 1000;
-    rows += `<tr><td>${bothHour(h)}</td><td class="adv">${swatch(a.band)}<span>${both("band" + a.band)}</span></td>` +
-      `<td>${a.work} / ${a.rest}</td><td>${ml == null ? "—" : `${both("glasses_short", { g: Math.round(ml / CUP_ML) })} (≈${Math.round(ml / 10) * 10} ml)`}</td></tr>`;
+    rows += `<tr><td>${bothHour(h)}</td><td class="adv">${swatch(a.band)}<span>${both1("band" + a.band)}</span></td>` +
+      `<td>${a.work} / ${a.rest}</td><td>${ml == null ? "—" : `${both1("glasses_short", { g: Math.round(ml / CUP_ML) })} (≈${Math.round(ml / 10) * 10} ml)`}</td></tr>`;
   }
   $("poster").innerHTML = `<h1>ShramSafe · श्रमसेफ — ${both("poster_title")}</h1>` +
     `<div class="meta"><div><b>${both("poster_city")}:</b> ${city.name_en} / ${city.name_ne}</div>` +
     `<div><b>${both("poster_date")}:</b> ${day.date}${S.mode === "replay" ? " (history / इतिहास)" : ""}</div>` +
     `<div><b>${both("poster_work")}:</b> ${both("work_" + S.work)}</div></div>` +
     `<table><thead><tr><th>${both("poster_time")}</th><th>${both("poster_advice")}</th><th>${both("poster_minutes")}</th><th>${both("poster_water")}</th></tr></thead><tbody>${rows}</tbody></table>` +
+    posterBottom(adv) +
     `<p class="foot-note">${both("poster_footer")}</p>`;
+}
+
+/** Bottom of the crew poster: supervisor note in both languages and a QR code to the same page. */
+function posterBottom(adv) {
+  const keep = S.lang;
+  S.lang = "en"; const en = bossLines(adv); const titleEn = t("boss_title"), qrEn = t("poster_qr");
+  S.lang = "ne"; const ne = bossLines(adv); const titleNe = t("boss_title"), qrNe = t("poster_qr");
+  S.lang = keep;
+  const boss = en ? `<div class="boss"><b>${titleEn} · <span lang="ne">${titleNe}</span></b>` +
+    `<p>${en.join(" ")}</p><p lang="ne">${ne.join(" ")}</p></div>` : "";
+  const qr = S.qr ? `<figure class="qr">${S.qr}<figcaption>${qrEn}<br><span lang="ne">${qrNe}</span></figcaption></figure>` : "";
+  return boss || qr ? `<div class="poster-bottom">${boss}${qr}</div>` : "";
 }
 
 async function shareImage() {
@@ -669,7 +744,7 @@ function todayAdviceNow() {
   const hs = S.forecast.days.get(now.date);
   if (!hs || !hs[now.hour]) return null;
   const h = hs[now.hour];
-  return { ...advice(h.wbgt, S.work), wbgt: h.wbgt };
+  return { ...advice(h.plan ?? h.wbgt, S.work), wbgt: h.wbgt, plan: h.plan ?? h.wbgt };
 }
 
 function beep(times = 2) {
@@ -817,7 +892,7 @@ async function init() {
   $("mapClose").onclick = () => { S.mapMod?.closeMap(); $("mapPanel").hidden = true; $("mapBtn").focus(); };
   $("chipCity").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWhere").scrollIntoView(); };
   $("chipWork").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWork").scrollIntoView(); };
-  $("posterBtn").onclick = () => window.print();
+  $("posterBtn").onclick = async () => { await ensureQR(); rebuildPoster(); window.print(); };
   $("shareBtn").onclick = shareImage;
   $("linkBtn").onclick = shareLink;
   $("speakBtn").onclick = speak;

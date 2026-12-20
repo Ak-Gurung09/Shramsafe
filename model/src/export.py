@@ -26,7 +26,7 @@ from fetch import ROOT, load_cities  # noqa: E402
 WEB = ROOT / "web" / "data"
 
 
-def export_weights(final, cities: list[str]) -> dict:
+def export_weights(final, cities: list[str], margin: float = 0.0) -> dict:
     names = train.feature_names(cities)
     if isinstance(final, train.BlockRidge):
         w = {
@@ -57,6 +57,8 @@ def export_weights(final, cities: list[str]) -> dict:
         w = {"type": "gbm", "features": names + ["local_hour"], "cities": cities,
              "baseline": float(np.ravel(final._baseline_prediction)[0]), "trees": trees}
     w["trained_on"] = train.TRAIN + train.VAL
+    # added to the corrected WBGT before the work/rest lookup (train.py, docs/DECISIONS.md D42)
+    w["safety_margin_c"] = margin
     (WEB / "weights.json").write_text(json.dumps(w, separators=(",", ":")))
     return w
 
@@ -115,30 +117,31 @@ def export_replay(act: pd.DataFrame) -> dict:
 
 
 def export_metrics(result: dict) -> None:
-    keep = {k: result[k] for k in ("split", "rows", "chosen", "test_overall", "danger_definition")}
+    keep = {k: result[k] for k in ("split", "rows", "chosen", "safety_margin", "test_overall", "danger_definition")}
     keep["test_by_city"] = {c: {m: {"mae": v["mae"], "cat_acc": v["cat_acc"]} for m, v in d.items()}
                             for c, d in result["test_by_city"].items()}
     # plain-language weakness text, generated from the numbers (no hand-written claims)
     names = {c["id"]: c for c in load_cities()}
     worst = max(result["test_by_city"], key=lambda c: result["test_by_city"][c]["model"]["mae"])
     wm = result["test_by_city"][worst]["model"]["mae"]
-    under_m = result["test_overall"]["model"]["danger_underwarned"] * 100
+    under_m = result["test_overall"]["model_safe"]["danger_underwarned"] * 100
     under_r = result["test_overall"]["raw_forecast"]["danger_underwarned"] * 100
+    fa = result["test_overall"]["model_safe"]["false_alarm"] * 100
     dev = str.maketrans("0123456789", "०१२३४५६७८९")
     keep["weak_en"] = (
-        f"Errors are largest in {names[worst]['name_en']} (average {wm:.2f} °C). For {under_m:.0f}% of dangerous hours the "
-        f"model still shows a lower heat row than really happened (raw forecast: {under_r:.0f}%). It learns to match ERA5, "
-        f"a 25 km computer grid, not a thermometer at your work site.")
+        f"Errors are largest in {names[worst]['name_en']} (average {wm:.2f} °C). Even with the safety margin, {under_m:.0f}% of "
+        f"dangerous hours get a lower heat row than really happened (raw forecast: {under_r:.0f}%). The price: {fa:.0f}% of hours "
+        f"that needed no limit are shown with one. It learns to match ERA5, a 25 km computer grid, not a thermometer at your work site.")
     keep["weak_ne"] = (
-        f"{names[worst]['name_ne']} मा गल्ती सबैभन्दा बढी छ (औसत {wm:.2f} °C)। खतरनाक घण्टामध्ये {under_m:.0f}% मा मोडेलले "
-        f"वास्तविकभन्दा कम गर्मी देखाउँछ (सच्याउनु अघिको पूर्वानुमान: {under_r:.0f}%)। यसले ERA5 (२५ कि.मि. को कम्प्युटर ग्रिड) "
-        f"सँग मिलाउन सिक्छ, तपाईंको काम गर्ने ठाउँको थर्मोमिटरसँग होइन।").translate(dev)
+        f"{names[worst]['name_ne']} मा गल्ती सबैभन्दा बढी छ (औसत {wm:.2f} °C)। सुरक्षा थप राख्दा पनि खतरनाक घण्टामध्ये {under_m:.0f}% मा "
+        f"वास्तविकभन्दा कम गर्मी देखिन्छ (सच्याउनु अघिको पूर्वानुमान: {under_r:.0f}%)। यसको मूल्य: सीमा नचाहिने घण्टामध्ये {fa:.0f}% मा "
+        f"सीमा देखिन्छ। यसले ERA5 (२५ कि.मि. को कम्प्युटर ग्रिड) सँग मिलाउन सिक्छ, तपाईंको काम गर्ने ठाउँको थर्मोमिटरसँग होइन।").translate(dev)
     (WEB / "metrics.json").write_text(json.dumps(keep, indent=1))
 
 
 def main():
     out = train.run()
-    w = export_weights(out["final"], out["cities"])
+    w = export_weights(out["final"], out["cities"], out["result"]["safety_margin"]["degC"])
     export_test_vectors(out["final"], out["cities"], out["jn"])
     rp = export_replay(out["act"])
     export_metrics(out["result"])

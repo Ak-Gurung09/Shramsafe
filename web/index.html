@@ -90,6 +90,7 @@
 
     <div id="hourCard" class="card hour-card" aria-live="polite"></div>
     <div id="nowCard" class="card now-card"></div>
+    <div id="bossCard" class="card boss-card" hidden></div>
     <label class="nw-toggle"><input id="nwToggle" type="checkbox"> <span><b data-i18n="newworker_toggle"></b><br><small data-i18n="newworker_hint"></small></span></label>
 
     <div class="actions">
@@ -107,7 +108,7 @@
       <summary><h2 id="howH" data-i18n="how_title"></h2></summary>
       <h3 data-i18n="how_metric_h"></h3><p data-i18n="how_metric"></p>
       <h3 data-i18n="how_ai_h"></h3><p data-i18n="how_ai"></p>
-      <div class="table-scroll"><table id="metricsTable"></table></div>
+      <div class="table-scroll" tabindex="0"><table id="metricsTable"></table></div>
       <p id="metricsNote" class="small"></p>
       <h3 data-i18n="how_weak_h"></h3><p id="weakText"></p>
       <h3 data-i18n="how_guide_h"></h3><p data-i18n="how_guide"></p>

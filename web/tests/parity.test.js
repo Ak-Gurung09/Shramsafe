@@ -47,3 +47,11 @@ test("category and Table 8-1 advice match Python", () => {
     }
   }
 });
+
+test("safety margin in weights.json matches the one scored in metrics.json", () => {
+  const metrics = read("../data/metrics.json");
+  assert.equal(typeof weights.safety_margin_c, "number");
+  assert.ok(weights.safety_margin_c >= 0 && weights.safety_margin_c <= 3);
+  assert.equal(weights.safety_margin_c, metrics.safety_margin.degC);
+  assert.ok(metrics.test_overall.model_safe, "model_safe scored on the test season");
+});

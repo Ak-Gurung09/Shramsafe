@@ -28,6 +28,17 @@
   "test": 43920
  },
  "chosen": "gbm_0",
+ "safety_margin": {
+  "degC": 1.0,
+  "quantile": 0.8,
+  "local_hours": [
+   5,
+   20
+  ],
+  "chosen_on": [
+   2025
+  ]
+ },
  "test_overall": {
   "model": {
    "n": 43920,
@@ -36,7 +47,18 @@
    "cat_acc": 0.6476775956284153,
    "danger_hours": 22424,
    "danger_shown_safe": 0.0028986799857295756,
-   "danger_underwarned": 0.3216196931858723
+   "danger_underwarned": 0.3216196931858723,
+   "false_alarm": 0.11458111276913238
+  },
+  "model_safe": {
+   "n": 43920,
+   "mae": 1.1790509218419583,
+   "bias": 0.7625491231409117,
+   "cat_acc": 0.5645947176684881,
+   "danger_hours": 22424,
+   "danger_shown_safe": 0.0005351409204423831,
+   "danger_underwarned": 0.09868890474491616,
+   "false_alarm": 0.2461095715199318
   },
   "raw_forecast": {
    "n": 43920,
@@ -45,7 +67,8 @@
    "cat_acc": 0.4961065573770492,
    "danger_hours": 22424,
    "danger_shown_safe": 0.02243132358187656,
-   "danger_underwarned": 0.5786657153050303
+   "danger_underwarned": 0.5786657153050303,
+   "false_alarm": 0.04316776806651034
   },
   "persistence": {
    "n": 43920,
@@ -54,7 +77,8 @@
    "cat_acc": 0.6130009107468124,
    "danger_hours": 22424,
    "danger_shown_safe": 0.007536567962896896,
-   "danger_underwarned": 0.3230467356403853
+   "danger_underwarned": 0.3230467356403853,
+   "false_alarm": 0.16009379663184822
   },
   "climatology": {
    "n": 43920,
@@ -63,7 +87,8 @@
    "cat_acc": 0.5539845173041894,
    "danger_hours": 22424,
    "danger_shown_safe": 0.004102747056724938,
-   "danger_underwarned": 0.46856047092401
+   "danger_underwarned": 0.46856047092401,
+   "false_alarm": 0.23736943082498402
   }
  },
  "danger_definition": "actual Table 8-1 heat category >= 2 (WBGT >= 82 degF / 27.8 degC)",
@@ -72,6 +97,10 @@
    "model": {
     "mae": 1.0046003088313928,
     "cat_acc": 0.6621129326047359
+   },
+   "model_safe": {
+    "mae": 1.2415595779465043,
+    "cat_acc": 0.5475865209471766
    },
    "raw_forecast": {
     "mae": 1.4219369413908796,
@@ -91,6 +120,10 @@
     "mae": 1.151695169888518,
     "cat_acc": 0.6265938069216758
    },
+   "model_safe": {
+    "mae": 1.078244187212453,
+    "cat_acc": 0.6338797814207651
+   },
    "raw_forecast": {
     "mae": 1.845644218067837,
     "cat_acc": 0.44581056466302366
@@ -108,6 +141,10 @@
    "model": {
     "mae": 0.9417241076013172,
     "cat_acc": 0.636384335154827
+   },
+   "model_safe": {
+    "mae": 1.2774886528511478,
+    "cat_acc": 0.5036429872495446
    },
    "raw_forecast": {
     "mae": 1.2857523741246546,
@@ -127,6 +164,10 @@
     "mae": 0.9824405926220575,
     "cat_acc": 0.6564207650273224
    },
+   "model_safe": {
+    "mae": 1.236729754907408,
+    "cat_acc": 0.5334699453551912
+   },
    "raw_forecast": {
     "mae": 1.3995980478296146,
     "cat_acc": 0.5188979963570127
@@ -144,6 +185,10 @@
    "model": {
     "mae": 1.140018402551454,
     "cat_acc": 0.6174863387978142
+   },
+   "model_safe": {
+    "mae": 1.0797910899667968,
+    "cat_acc": 0.6238615664845173
    },
    "raw_forecast": {
     "mae": 1.9163646508578447,
@@ -163,6 +208,10 @@
     "mae": 0.9997506118146188,
     "cat_acc": 0.6609744990892532
    },
+   "model_safe": {
+    "mae": 1.1206062359519566,
+    "cat_acc": 0.6086065573770492
+   },
    "raw_forecast": {
     "mae": 1.4632680855852074,
     "cat_acc": 0.5307377049180327
@@ -180,6 +229,10 @@
    "model": {
     "mae": 0.9163362954052611,
     "cat_acc": 0.6470856102003643
+   },
+   "model_safe": {
+    "mae": 1.1580740494683164,
+    "cat_acc": 0.5341530054644809
    },
    "raw_forecast": {
     "mae": 1.4197308152500383,
@@ -199,6 +252,10 @@
     "mae": 1.0005522244929614,
     "cat_acc": 0.6730418943533698
    },
+   "model_safe": {
+    "mae": 1.1889531756650815,
+    "cat_acc": 0.5598816029143898
+   },
    "raw_forecast": {
     "mae": 1.7667563421010604,
     "cat_acc": 0.47859744990892533
@@ -216,6 +273,10 @@
    "model": {
     "mae": 1.0424824906172712,
     "cat_acc": 0.6593806921675774
+   },
+   "model_safe": {
+    "mae": 1.1462719239389183,
+    "cat_acc": 0.6029143897996357
    },
    "raw_forecast": {
     "mae": 1.3095874901403879,
@@ -235,6 +296,10 @@
     "mae": 0.9401730501211313,
     "cat_acc": 0.6372950819672131
    },
+   "model_safe": {
+    "mae": 1.262790570510999,
+    "cat_acc": 0.4979508196721312
+   },
    "raw_forecast": {
     "mae": 1.3319408545213482,
     "cat_acc": 0.48679417122040075
@@ -249,6 +314,6 @@
    }
   }
  },
- "weak_en": "Errors are largest in Bharatpur (average 1.15 \u00b0C). For 32% of dangerous hours the model still shows a lower heat row than really happened (raw forecast: 58%). It learns to match ERA5, a 25 km computer grid, not a thermometer at your work site.",
- "weak_ne": "\u092d\u0930\u0924\u092a\u0941\u0930 \u092e\u093e \u0917\u0932\u094d\u0924\u0940 \u0938\u092c\u0948\u092d\u0928\u094d\u0926\u093e \u092c\u0922\u0940 \u091b (\u0914\u0938\u0924 \u0967.\u0967\u096b \u00b0C)\u0964 \u0916\u0924\u0930\u0928\u093e\u0915 \u0918\u0923\u094d\u091f\u093e\u092e\u0927\u094d\u092f\u0947 \u0969\u0968% \u092e\u093e \u092e\u094b\u0921\u0947\u0932\u0932\u0947 \u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915\u092d\u0928\u094d\u0926\u093e \u0915\u092e \u0917\u0930\u094d\u092e\u0940 \u0926\u0947\u0916\u093e\u0909\u0901\u091b (\u0938\u091a\u094d\u092f\u093e\u0909\u0928\u0941 \u0905\u0918\u093f\u0915\u094b \u092a\u0942\u0930\u094d\u0935\u093e\u0928\u0941\u092e\u093e\u0928: \u096b\u096e%)\u0964 \u092f\u0938\u0932\u0947 ERA\u096b (\u0968\u096b \u0915\u093f.\u092e\u093f. \u0915\u094b \u0915\u092e\u094d\u092a\u094d\u092f\u0941\u091f\u0930 \u0917\u094d\u0930\u093f\u0921) \u0938\u0901\u0917 \u092e\u093f\u0932\u093e\u0909\u0928 \u0938\u093f\u0915\u094d\u091b, \u0924\u092a\u093e\u0908\u0902\u0915\u094b \u0915\u093e\u092e \u0917\u0930\u094d\u0928\u0947 \u0920\u093e\u0909\u0901\u0915\u094b \u0925\u0930\u094d\u092e\u094b\u092e\u093f\u091f\u0930\u0938\u0901\u0917 \u0939\u094b\u0907\u0928\u0964"
+ "weak_en": "Errors are largest in Bharatpur (average 1.15 \u00b0C). Even with the safety margin, 10% of dangerous hours get a lower heat row than really happened (raw forecast: 58%). The price: 25% of hours that needed no limit are shown with one. It learns to match ERA5, a 25 km computer grid, not a thermometer at your work site.",
+ "weak_ne": "\u092d\u0930\u0924\u092a\u0941\u0930 \u092e\u093e \u0917\u0932\u094d\u0924\u0940 \u0938\u092c\u0948\u092d\u0928\u094d\u0926\u093e \u092c\u0922\u0940 \u091b (\u0914\u0938\u0924 \u0967.\u0967\u096b \u00b0C)\u0964 \u0938\u0941\u0930\u0915\u094d\u0937\u093e \u0925\u092a \u0930\u093e\u0916\u094d\u0926\u093e \u092a\u0928\u093f \u0916\u0924\u0930\u0928\u093e\u0915 \u0918\u0923\u094d\u091f\u093e\u092e\u0927\u094d\u092f\u0947 \u0967\u0966% \u092e\u093e \u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915\u092d\u0928\u094d\u0926\u093e \u0915\u092e \u0917\u0930\u094d\u092e\u0940 \u0926\u0947\u0916\u093f\u0928\u094d\u091b (\u0938\u091a\u094d\u092f\u093e\u0909\u0928\u0941 \u0905\u0918\u093f\u0915\u094b \u092a\u0942\u0930\u094d\u0935\u093e\u0928\u0941\u092e\u093e\u0928: \u096b\u096e%)\u0964 \u092f\u0938\u0915\u094b \u092e\u0942\u0932\u094d\u092f: \u0938\u0940\u092e\u093e \u0928\u091a\u093e\u0939\u093f\u0928\u0947 \u0918\u0923\u094d\u091f\u093e\u092e\u0927\u094d\u092f\u0947 \u0968\u096b% \u092e\u093e \u0938\u0940\u092e\u093e \u0926\u0947\u0916\u093f\u0928\u094d\u091b\u0964 \u092f\u0938\u0932\u0947 ERA\u096b (\u0968\u096b \u0915\u093f.\u092e\u093f. \u0915\u094b \u0915\u092e\u094d\u092a\u094d\u092f\u0941\u091f\u0930 \u0917\u094d\u0930\u093f\u0921) \u0938\u0901\u0917 \u092e\u093f\u0932\u093e\u0909\u0928 \u0938\u093f\u0915\u094d\u091b, \u0924\u092a\u093e\u0908\u0902\u0915\u094b \u0915\u093e\u092e \u0917\u0930\u094d\u0928\u0947 \u0920\u093e\u0909\u0901\u0915\u094b \u0925\u0930\u094d\u092e\u094b\u092e\u093f\u091f\u0930\u0938\u0901\u0917 \u0939\u094b\u0907\u0928\u0964"
 }

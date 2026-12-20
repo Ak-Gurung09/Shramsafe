@@ -180,6 +180,9 @@ main { max-width: 1080px; margin: 0 auto; padding: 1rem; display: grid; grid-tem
 .card .big .sw svg { width: 28px; height: 28px; }
 .card p { margin: .3rem 0; }
 .now-card { border-width: 3px; }
+.boss-card { border-left: 6px solid var(--paddy); }
+.boss-card p { margin: .35rem 0; }
+.boss-card p.pay { font-weight: 700; }
 .actions { display: grid; gap: .2rem; margin-top: .6rem; }
 
 .how summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; list-style: none; }
@@ -188,6 +191,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 1rem; display: grid; grid-tem
 .how summary h2::after { content: " ▾"; color: var(--ink2); }
 .how details[open] summary h2::after { content: " ▴"; }
 .table-scroll { overflow-x: auto; }
+@media (max-width: 480px) { .table-scroll table { font-size: .8rem; } .table-scroll th, .table-scroll td { padding-left: .3rem; padding-right: .3rem; } }
 table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { border-bottom: 1px solid var(--line); padding: .4rem .5rem; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
@@ -207,7 +211,7 @@ tr.ours td { font-weight: 800; background: color-mix(in srgb, var(--paddy) 12%, 
   .answer { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; align-items: start; }
   .answer > .choice-bar, .answer > .banner, .answer > .day-strip, .answer > .headline, .answer > .headline2, .answer > .speak-row { grid-column: 1 / -1; }
   .answer > .dial-wrap { grid-column: 1; grid-row: span 4; }
-  .answer > .legend, .answer > #hourCard, .answer > #nowCard, .answer > .nw-toggle, .answer > .actions, .answer > #shareMsg { grid-column: 2; }
+  .answer > .legend, .answer > #hourCard, .answer > #nowCard, .answer > #bossCard, .answer > .nw-toggle, .answer > .actions, .answer > #shareMsg { grid-column: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -223,12 +227,18 @@ tr.ours td { font-weight: 800; background: color-mix(in srgb, var(--paddy) 12%, 
   .poster { display: block; }
   .poster h1 { font-size: 20pt; margin: 0 0 2mm; }
   .poster .meta { display: flex; gap: 8mm; font-size: 11pt; margin-bottom: 3mm; flex-wrap: wrap; }
-  .poster table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-  .poster th, .poster td { border: 1px solid #999; padding: 1mm 2mm; text-align: left; }
-  .poster .sw { width: 7mm; height: 7mm; border-radius: 1.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .poster .sw svg { width: 4.5mm; height: 4.5mm; }
+  .poster table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .poster th, .poster td { border: 1px solid #999; padding: .4mm 2mm; text-align: left; }
+  .poster .sw { width: 5mm; height: 5mm; border-radius: 1.2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .poster .sw svg { width: 3.4mm; height: 3.4mm; }
   .poster td.adv { display: flex; align-items: center; gap: 2mm; }
   .poster .foot-note { font-size: 8.5pt; margin-top: 3mm; }
+  .poster .poster-bottom { display: flex; gap: 5mm; align-items: flex-start; margin-top: 3mm; break-inside: avoid; }
+  .poster .boss { flex: 1; border: 1px solid #999; border-left: 2mm solid #2f6b3a; padding: 1.5mm 3mm; font-size: 9pt;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .poster .boss p { margin: 1mm 0 0; }
+  .poster .qr { margin: 0; width: 30mm; text-align: center; font-size: 7.5pt; }
+  .poster .qr svg { width: 30mm; height: 30mm; display: block; }
 }
 
 /* ---------- helpers ---------- */

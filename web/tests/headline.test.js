@@ -116,3 +116,23 @@ test("no advice means continuous work with water reminders", () => {
   assert.deepEqual(timerPlan(null), { work: 60, rest: 0 });
   assert.equal(clock(605), "10:05");
 });
+
+import { coolWindows, restMinutes } from "../advice.js";
+
+test("new-worker hours use the planning value (estimate + margin) when present", () => {
+  const adv = Array.from({ length: 24 }, () => ({ band: 0, work: 60, rest: 0, wbgt: 22.5, plan: 23.5 }));
+  assert.equal(newWorkerHours(adv, "heavy").length, 24); // 23.5 >= 23, though the estimate 22.5 is below
+  assert.equal(newWorkerHours(adv.map(({ plan, ...a }) => a), "heavy").length, 0);
+});
+
+test("cool windows are the no-limit runs between 5 am and 8 pm", () => {
+  assert.deepEqual(coolWindows(withRun(10, 17)), [[5, 10], [17, 20]]);
+  assert.deepEqual(coolWindows(flat(3)), []);
+  assert.deepEqual(coolWindows(flat(0)), [[5, 20]]);
+});
+
+test("rest minutes add up Table 8-1 rest inside the working window only", () => {
+  assert.equal(restMinutes(withRun(10, 17)), 7 * 40); // band 3 -> 20 work / 40 rest
+  assert.equal(restMinutes(withRun(0, 4)), 0); // night hours do not count
+  assert.equal(restMinutes(flat(0)), 0);
+});

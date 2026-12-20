@@ -35,7 +35,8 @@
    "cat_acc": 0.6502732240437158,
    "danger_hours": 23672,
    "danger_shown_safe": 0.000971612031091585,
-   "danger_underwarned": 0.28721696519094286
+   "danger_underwarned": 0.28721696519094286,
+   "false_alarm": 0.14200542005420055
   },
   "ridge_a1.0": {
    "n": 43920,
@@ -44,7 +45,8 @@
    "cat_acc": 0.6503870673952641,
    "danger_hours": 23672,
    "danger_shown_safe": 0.001013856032443393,
-   "danger_underwarned": 0.2870902331868875
+   "danger_underwarned": 0.2870902331868875,
+   "false_alarm": 0.14227642276422764
   },
   "ridge_a10.0": {
    "n": 43920,
@@ -53,7 +55,8 @@
    "cat_acc": 0.6502049180327869,
    "danger_hours": 23672,
    "danger_shown_safe": 0.0010561000337952012,
-   "danger_underwarned": 0.2883153092260899
+   "danger_underwarned": 0.2883153092260899,
+   "false_alarm": 0.14525745257452574
   },
   "ridge_a100.0": {
    "n": 43920,
@@ -62,7 +65,8 @@
    "cat_acc": 0.6506375227686703,
    "danger_hours": 23672,
    "danger_shown_safe": 0.0008871240283879689,
-   "danger_underwarned": 0.28497803311929704
+   "danger_underwarned": 0.28497803311929704,
+   "false_alarm": 0.1524390243902439
   },
   "gbm_0": {
    "n": 43920,
@@ -71,7 +75,8 @@
    "cat_acc": 0.6503870673952641,
    "danger_hours": 23672,
    "danger_shown_safe": 0.001140588036498817,
-   "danger_underwarned": 0.2810915849949307
+   "danger_underwarned": 0.2810915849949307,
+   "false_alarm": 0.15121951219512195
   },
   "gbm_1": {
    "n": 43920,
@@ -80,7 +85,8 @@
    "cat_acc": 0.6434426229508197,
    "danger_hours": 23672,
    "danger_shown_safe": 0.0007603920243325448,
-   "danger_underwarned": 0.2904275092936803
+   "danger_underwarned": 0.2904275092936803,
+   "false_alarm": 0.14308943089430895
   },
   "raw_forecast": {
    "n": 43920,
@@ -89,10 +95,32 @@
    "cat_acc": 0.5036657559198543,
    "danger_hours": 23672,
    "danger_shown_safe": 0.01571476850287259,
-   "danger_underwarned": 0.5733355863467388
+   "danger_underwarned": 0.5733355863467388,
+   "false_alarm": 0.06707317073170732
+  },
+  "gbm_0_safe": {
+   "n": 43920,
+   "mae": 1.2526758617584286,
+   "bias": 1.013476623164717,
+   "cat_acc": 0.510724043715847,
+   "danger_hours": 23672,
+   "danger_shown_safe": 0.00012673200405542413,
+   "danger_underwarned": 0.08288273065224738,
+   "false_alarm": 0.30718157181571815
   }
  },
  "chosen": "gbm_0",
+ "safety_margin": {
+  "degC": 1.0,
+  "quantile": 0.8,
+  "local_hours": [
+   5,
+   20
+  ],
+  "chosen_on": [
+   2025
+  ]
+ },
  "test_overall": {
   "model": {
    "n": 43920,
@@ -101,7 +129,18 @@
    "cat_acc": 0.6476775956284153,
    "danger_hours": 22424,
    "danger_shown_safe": 0.0028986799857295756,
-   "danger_underwarned": 0.3216196931858723
+   "danger_underwarned": 0.3216196931858723,
+   "false_alarm": 0.11458111276913238
+  },
+  "model_safe": {
+   "n": 43920,
+   "mae": 1.1790509218419583,
+   "bias": 0.7625491231409117,
+   "cat_acc": 0.5645947176684881,
+   "danger_hours": 22424,
+   "danger_shown_safe": 0.0005351409204423831,
+   "danger_underwarned": 0.09868890474491616,
+   "false_alarm": 0.2461095715199318
   },
   "raw_forecast": {
    "n": 43920,
@@ -110,7 +149,8 @@
    "cat_acc": 0.4961065573770492,
    "danger_hours": 22424,
    "danger_shown_safe": 0.02243132358187656,
-   "danger_underwarned": 0.5786657153050303
+   "danger_underwarned": 0.5786657153050303,
+   "false_alarm": 0.04316776806651034
   },
   "persistence": {
    "n": 43920,
@@ -119,7 +159,8 @@
    "cat_acc": 0.6130009107468124,
    "danger_hours": 22424,
    "danger_shown_safe": 0.007536567962896896,
-   "danger_underwarned": 0.3230467356403853
+   "danger_underwarned": 0.3230467356403853,
+   "false_alarm": 0.16009379663184822
   },
   "climatology": {
    "n": 43920,
@@ -128,7 +169,8 @@
    "cat_acc": 0.5539845173041894,
    "danger_hours": 22424,
    "danger_shown_safe": 0.004102747056724938,
-   "danger_underwarned": 0.46856047092401
+   "danger_underwarned": 0.46856047092401,
+   "false_alarm": 0.23736943082498402
   }
  },
  "test_by_city": {
@@ -140,7 +182,18 @@
     "cat_acc": 0.6621129326047359,
     "danger_hours": 2296,
     "danger_shown_safe": 0.0021777003484320556,
-    "danger_underwarned": 0.2826655052264808
+    "danger_underwarned": 0.2826655052264808,
+    "false_alarm": 0.1331168831168831
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.2415595779465043,
+    "bias": 0.8571225890368239,
+    "cat_acc": 0.5475865209471766,
+    "danger_hours": 2296,
+    "danger_shown_safe": 0.00043554006968641115,
+    "danger_underwarned": 0.08144599303135888,
+    "false_alarm": 0.2694805194805195
    },
    "raw_forecast": {
     "n": 4392,
@@ -149,7 +202,8 @@
     "cat_acc": 0.5300546448087432,
     "danger_hours": 2296,
     "danger_shown_safe": 0.013066202090592335,
-    "danger_underwarned": 0.5505226480836237
+    "danger_underwarned": 0.5505226480836237,
+    "false_alarm": 0.05519480519480519
    },
    "persistence": {
     "n": 4392,
@@ -158,7 +212,8 @@
     "cat_acc": 0.619535519125683,
     "danger_hours": 2296,
     "danger_shown_safe": 0.010017421602787456,
-    "danger_underwarned": 0.313588850174216
+    "danger_underwarned": 0.313588850174216,
+    "false_alarm": 0.14826839826839827
    },
    "climatology": {
     "n": 4392,
@@ -167,7 +222,8 @@
     "cat_acc": 0.5391621129326047,
     "danger_hours": 2296,
     "danger_shown_safe": 0.003048780487804878,
-    "danger_underwarned": 0.4873693379790941
+    "danger_underwarned": 0.4873693379790941,
+    "false_alarm": 0.2694805194805195
    }
   },
   "bharatpur": {
@@ -178,7 +234,18 @@
     "cat_acc": 0.6265938069216758,
     "danger_hours": 2254,
     "danger_shown_safe": 0.00354924578527063,
-    "danger_underwarned": 0.4090505767524401
+    "danger_underwarned": 0.4090505767524401,
+    "false_alarm": 0.08213552361396304
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.078244187212453,
+    "bias": 0.48289153983202776,
+    "cat_acc": 0.6338797814207651,
+    "danger_hours": 2254,
+    "danger_shown_safe": 0.0,
+    "danger_underwarned": 0.13487133984028393,
+    "false_alarm": 0.1806981519507187
    },
    "raw_forecast": {
     "n": 4392,
@@ -187,7 +254,8 @@
     "cat_acc": 0.44581056466302366,
     "danger_hours": 2254,
     "danger_shown_safe": 0.038154392191659274,
-    "danger_underwarned": 0.59094942324756
+    "danger_underwarned": 0.59094942324756,
+    "false_alarm": 0.029774127310061602
    },
    "persistence": {
     "n": 4392,
@@ -196,7 +264,8 @@
     "cat_acc": 0.6152094717668488,
     "danger_hours": 2254,
     "danger_shown_safe": 0.006654835847382431,
-    "danger_underwarned": 0.3203194321206744
+    "danger_underwarned": 0.3203194321206744,
+    "false_alarm": 0.162217659137577
    },
    "climatology": {
     "n": 4392,
@@ -205,7 +274,8 @@
     "cat_acc": 0.5849271402550091,
     "danger_hours": 2254,
     "danger_shown_safe": 0.0008873114463176575,
-    "danger_underwarned": 0.42058562555456963
+    "danger_underwarned": 0.42058562555456963,
+    "false_alarm": 0.20123203285420946
    }
   },
   "biratnagar": {
@@ -216,7 +286,18 @@
     "cat_acc": 0.636384335154827,
     "danger_hours": 2043,
     "danger_shown_safe": 0.0,
-    "danger_underwarned": 0.24473813020068527
+    "danger_underwarned": 0.24473813020068527,
+    "false_alarm": 0.18948521358159912
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.2774886528511478,
+    "bias": 1.0432826799345847,
+    "cat_acc": 0.5036429872495446,
+    "danger_hours": 2043,
+    "danger_shown_safe": 0.0,
+    "danger_underwarned": 0.06412139011257954,
+    "false_alarm": 0.3362541073384447
    },
    "raw_forecast": {
     "n": 4392,
@@ -225,7 +306,8 @@
     "cat_acc": 0.5066029143897997,
     "danger_hours": 2043,
     "danger_shown_safe": 0.010768477728830151,
-    "danger_underwarned": 0.5070974057758199
+    "danger_underwarned": 0.5070974057758199,
+    "false_alarm": 0.0755750273822563
    },
    "persistence": {
     "n": 4392,
@@ -234,7 +316,8 @@
     "cat_acc": 0.5892531876138434,
     "danger_hours": 2043,
     "danger_shown_safe": 0.008321096426823299,
-    "danger_underwarned": 0.3636808614782183
+    "danger_underwarned": 0.3636808614782183,
+    "false_alarm": 0.1982475355969332
    },
    "climatology": {
     "n": 4392,
@@ -243,7 +326,8 @@
     "cat_acc": 0.5443989071038251,
     "danger_hours": 2043,
     "danger_shown_safe": 0.005873715124816446,
-    "danger_underwarned": 0.5232501223690651
+    "danger_underwarned": 0.5232501223690651,
+    "false_alarm": 0.24534501642935377
    }
   },
   "birgunj": {
@@ -254,7 +338,18 @@
     "cat_acc": 0.6564207650273224,
     "danger_hours": 2371,
     "danger_shown_safe": 0.0025305778152678194,
-    "danger_underwarned": 0.28089413749472797
+    "danger_underwarned": 0.28089413749472797,
+    "false_alarm": 0.12935323383084577
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.236729754907408,
+    "bias": 0.8633490798307266,
+    "cat_acc": 0.5334699453551912,
+    "danger_hours": 2371,
+    "danger_shown_safe": 0.0008435259384226065,
+    "danger_underwarned": 0.08730493462673977,
+    "false_alarm": 0.26741293532338306
    },
    "raw_forecast": {
     "n": 4392,
@@ -263,7 +358,8 @@
     "cat_acc": 0.5188979963570127,
     "danger_hours": 2371,
     "danger_shown_safe": 0.016448755799240825,
-    "danger_underwarned": 0.5584141712357655
+    "danger_underwarned": 0.5584141712357655,
+    "false_alarm": 0.043532338308457715
    },
    "persistence": {
     "n": 4392,
@@ -272,7 +368,8 @@
     "cat_acc": 0.6026867030965392,
     "danger_hours": 2371,
     "danger_shown_safe": 0.007591733445803458,
-    "danger_underwarned": 0.3150569380008435
+    "danger_underwarned": 0.3150569380008435,
+    "false_alarm": 0.17786069651741293
    },
    "climatology": {
     "n": 4392,
@@ -281,7 +378,8 @@
     "cat_acc": 0.5264116575591985,
     "danger_hours": 2371,
     "danger_shown_safe": 0.006748207507380852,
-    "danger_underwarned": 0.5056938000843526
+    "danger_underwarned": 0.5056938000843526,
+    "false_alarm": 0.24004975124378108
    }
   },
   "butwal": {
@@ -292,7 +390,18 @@
     "cat_acc": 0.6174863387978142,
     "danger_hours": 2491,
     "danger_shown_safe": 0.005218787635487756,
-    "danger_underwarned": 0.3765556001605781
+    "danger_underwarned": 0.3765556001605781,
+    "false_alarm": 0.08651685393258426
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.0797910899667968,
+    "bias": 0.48812005567617583,
+    "cat_acc": 0.6238615664845173,
+    "danger_hours": 2491,
+    "danger_shown_safe": 0.0008028904054596548,
+    "danger_underwarned": 0.11641910879164993,
+    "false_alarm": 0.20112359550561798
    },
    "raw_forecast": {
     "n": 4392,
@@ -301,7 +410,8 @@
     "cat_acc": 0.4137067395264117,
     "danger_hours": 2491,
     "danger_shown_safe": 0.047771979124849456,
-    "danger_underwarned": 0.6635889201124047
+    "danger_underwarned": 0.6635889201124047,
+    "false_alarm": 0.0348314606741573
    },
    "persistence": {
     "n": 4392,
@@ -310,7 +420,8 @@
     "cat_acc": 0.6236338797814208,
     "danger_hours": 2491,
     "danger_shown_safe": 0.0072260136491368926,
-    "danger_underwarned": 0.28783621035728624
+    "danger_underwarned": 0.28783621035728624,
+    "false_alarm": 0.14719101123595504
    },
    "climatology": {
     "n": 4392,
@@ -319,7 +430,8 @@
     "cat_acc": 0.5512295081967213,
     "danger_hours": 2491,
     "danger_shown_safe": 0.0012043356081894822,
-    "danger_underwarned": 0.4191087916499398
+    "danger_underwarned": 0.4191087916499398,
+    "false_alarm": 0.27191011235955054
    }
   },
   "dhangadhi": {
@@ -330,7 +442,18 @@
     "cat_acc": 0.6609744990892532,
     "danger_hours": 2140,
     "danger_shown_safe": 0.006074766355140187,
-    "danger_underwarned": 0.40794392523364487
+    "danger_underwarned": 0.40794392523364487,
+    "false_alarm": 0.0890652557319224
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.1206062359519566,
+    "bias": 0.6690727565255254,
+    "cat_acc": 0.6086065573770492,
+    "danger_hours": 2140,
+    "danger_shown_safe": 0.002336448598130841,
+    "danger_underwarned": 0.14485981308411214,
+    "false_alarm": 0.2239858906525573
    },
    "raw_forecast": {
     "n": 4392,
@@ -339,7 +462,8 @@
     "cat_acc": 0.5307377049180327,
     "danger_hours": 2140,
     "danger_shown_safe": 0.02336448598130841,
-    "danger_underwarned": 0.5953271028037384
+    "danger_underwarned": 0.5953271028037384,
+    "false_alarm": 0.03527336860670194
    },
    "persistence": {
     "n": 4392,
@@ -348,7 +472,8 @@
     "cat_acc": 0.6243169398907104,
     "danger_hours": 2140,
     "danger_shown_safe": 0.008878504672897197,
-    "danger_underwarned": 0.33738317757009345
+    "danger_underwarned": 0.33738317757009345,
+    "false_alarm": 0.12522045855379188
    },
    "climatology": {
     "n": 4392,
@@ -357,7 +482,8 @@
     "cat_acc": 0.5856102003642987,
     "danger_hours": 2140,
     "danger_shown_safe": 0.003738317757009346,
-    "danger_underwarned": 0.4177570093457944
+    "danger_underwarned": 0.4177570093457944,
+    "false_alarm": 0.2239858906525573
    }
   },
   "janakpur": {
@@ -368,7 +494,18 @@
     "cat_acc": 0.6470856102003643,
     "danger_hours": 2384,
     "danger_shown_safe": 0.0016778523489932886,
-    "danger_underwarned": 0.28439597315436244
+    "danger_underwarned": 0.28439597315436244,
+    "false_alarm": 0.1380697050938338
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.1580740494683164,
+    "bias": 0.838187898896781,
+    "cat_acc": 0.5341530054644809,
+    "danger_hours": 2384,
+    "danger_shown_safe": 0.0,
+    "danger_underwarned": 0.07424496644295302,
+    "false_alarm": 0.2868632707774799
    },
    "raw_forecast": {
     "n": 4392,
@@ -377,7 +514,8 @@
     "cat_acc": 0.4808743169398907,
     "danger_hours": 2384,
     "danger_shown_safe": 0.016778523489932886,
-    "danger_underwarned": 0.584731543624161
+    "danger_underwarned": 0.584731543624161,
+    "false_alarm": 0.032171581769437
    },
    "persistence": {
     "n": 4392,
@@ -386,7 +524,8 @@
     "cat_acc": 0.6079234972677595,
     "danger_hours": 2384,
     "danger_shown_safe": 0.006291946308724832,
-    "danger_underwarned": 0.31543624161073824
+    "danger_underwarned": 0.31543624161073824,
+    "false_alarm": 0.1836461126005362
    },
    "climatology": {
     "n": 4392,
@@ -395,7 +534,8 @@
     "cat_acc": 0.5070582877959927,
     "danger_hours": 2384,
     "danger_shown_safe": 0.003355704697986577,
-    "danger_underwarned": 0.5419463087248322
+    "danger_underwarned": 0.5419463087248322,
+    "false_alarm": 0.22788203753351208
    }
   },
   "mahendranagar": {
@@ -406,7 +546,18 @@
     "cat_acc": 0.6730418943533698,
     "danger_hours": 2248,
     "danger_shown_safe": 0.0026690391459074734,
-    "danger_underwarned": 0.31316725978647686
+    "danger_underwarned": 0.31316725978647686,
+    "false_alarm": 0.07536764705882353
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.1889531756650815,
+    "bias": 0.7508879654365642,
+    "cat_acc": 0.5598816029143898,
+    "danger_hours": 2248,
+    "danger_shown_safe": 0.0,
+    "danger_underwarned": 0.09341637010676157,
+    "false_alarm": 0.20588235294117646
    },
    "raw_forecast": {
     "n": 4392,
@@ -415,7 +566,8 @@
     "cat_acc": 0.47859744990892533,
     "danger_hours": 2248,
     "danger_shown_safe": 0.026245551601423486,
-    "danger_underwarned": 0.6801601423487544
+    "danger_underwarned": 0.6801601423487544,
+    "false_alarm": 0.017463235294117647
    },
    "persistence": {
     "n": 4392,
@@ -424,7 +576,8 @@
     "cat_acc": 0.6247723132969034,
     "danger_hours": 2248,
     "danger_shown_safe": 0.00800711743772242,
-    "danger_underwarned": 0.3193950177935943
+    "danger_underwarned": 0.3193950177935943,
+    "false_alarm": 0.125
    },
    "climatology": {
     "n": 4392,
@@ -433,7 +586,8 @@
     "cat_acc": 0.5976775956284153,
     "danger_hours": 2248,
     "danger_shown_safe": 0.0026690391459074734,
-    "danger_underwarned": 0.3905693950177936
+    "danger_underwarned": 0.3905693950177936,
+    "false_alarm": 0.20955882352941177
    }
   },
   "nepalgunj": {
@@ -444,7 +598,18 @@
     "cat_acc": 0.6593806921675774,
     "danger_hours": 2074,
     "danger_shown_safe": 0.0028929604628736743,
-    "danger_underwarned": 0.33895853423336547
+    "danger_underwarned": 0.33895853423336547,
+    "false_alarm": 0.07528957528957529
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.1462719239389183,
+    "bias": 0.6594935668169156,
+    "cat_acc": 0.6029143897996357,
+    "danger_hours": 2074,
+    "danger_shown_safe": 0.0009643201542912247,
+    "danger_underwarned": 0.11041465766634523,
+    "false_alarm": 0.18822393822393824
    },
    "raw_forecast": {
     "n": 4392,
@@ -453,7 +618,8 @@
     "cat_acc": 0.5689890710382514,
     "danger_hours": 2074,
     "danger_shown_safe": 0.009643201542912247,
-    "danger_underwarned": 0.48360655737704916
+    "danger_underwarned": 0.48360655737704916,
+    "false_alarm": 0.0472972972972973
    },
    "persistence": {
     "n": 4392,
@@ -462,7 +628,8 @@
     "cat_acc": 0.6254553734061931,
     "danger_hours": 2074,
     "danger_shown_safe": 0.0024108003857280617,
-    "danger_underwarned": 0.32690453230472516
+    "danger_underwarned": 0.32690453230472516,
+    "false_alarm": 0.1525096525096525
    },
    "climatology": {
     "n": 4392,
@@ -471,7 +638,8 @@
     "cat_acc": 0.5623861566484517,
     "danger_hours": 2074,
     "danger_shown_safe": 0.007232401157184185,
-    "danger_underwarned": 0.4710703953712633
+    "danger_underwarned": 0.4710703953712633,
+    "false_alarm": 0.2384169884169884
    }
   },
   "rajbiraj": {
@@ -482,7 +650,18 @@
     "cat_acc": 0.6372950819672131,
     "danger_hours": 2123,
     "danger_shown_safe": 0.0018841262364578427,
-    "danger_underwarned": 0.2727272727272727
+    "danger_underwarned": 0.2727272727272727,
+    "false_alarm": 0.1764032073310424
+   },
+   "model_safe": {
+    "n": 4392,
+    "mae": 1.262790570510999,
+    "bias": 0.9730830994229918,
+    "cat_acc": 0.4979508196721312,
+    "danger_hours": 2123,
+    "danger_shown_safe": 0.0,
+    "danger_underwarned": 0.07913330193122939,
+    "false_alarm": 0.33906071019473083
    },
    "raw_forecast": {
     "n": 4392,
@@ -491,7 +670,8 @@
     "cat_acc": 0.48679417122040075,
     "danger_hours": 2123,
     "danger_shown_safe": 0.017899199246349504,
-    "danger_underwarned": 0.5496938294865756
+    "danger_underwarned": 0.5496938294865756,
+    "false_alarm": 0.06643757159221077
    },
    "persistence": {
     "n": 4392,
@@ -500,7 +680,8 @@
     "cat_acc": 0.5972222222222222,
     "danger_hours": 2123,
     "danger_shown_safe": 0.009891662741403674,
-    "danger_underwarned": 0.341497880357984
+    "danger_underwarned": 0.341497880357984,
+    "false_alarm": 0.20504009163802978
    },
    "climatology": {
     "n": 4392,
@@ -509,7 +690,8 @@
     "cat_acc": 0.5409836065573771,
     "danger_hours": 2123,
     "danger_shown_safe": 0.00706547338671691,
-    "danger_underwarned": 0.5120113047574187
+    "danger_underwarned": 0.5120113047574187,
+    "false_alarm": 0.2565864833906071
    }
   }
  },

@@ -79,12 +79,15 @@ hot_weeks"""),
 d = season.assign(day=season.local_time.dt.date).groupby(['city', 'day']).wbgt.max()
 replay_days = d.groupby('city').idxmax().map(lambda x: x[1])
 pd.DataFrame({'day': replay_days, 'max_wbgt_C': d.groupby('city').max().round(2)})"""),
-    md("## 4. Model: baselines, validation, single test run\n\nThe chosen model is picked on 2025 (validation) only, then refit on 2024+2025 and scored once on 2026."),
+    md("## 4. Model: baselines, validation, single test run\n\nThe chosen model is picked on 2025 (validation) only, then refit on 2024+2025 and scored once on 2026. "
+       "The safety margin (docs/DECISIONS.md D42) is the 80th percentile of the chosen model's 2025 working-hour errors; "
+       "the app adds it before the work/rest lookup, and it is scored once on 2026 as `model_safe`."),
     code("""out = train.run(verbose=False)
 res = out['result']
 print('validation (2025) MAE by candidate:')
 print(pd.Series({k: round(v['mae'], 3) for k, v in res['validation'].items()}).sort_values().to_string())
-print('\\nchosen:', res['chosen'])"""),
+print('\\nchosen:', res['chosen'])
+print('safety margin:', res['safety_margin'])"""),
     code("""# Test set (2026, April-September, all 10 cities), every method on the same hours
 print('Danger definition:', res['danger_definition'])
 train.results_table(res)"""),
@@ -109,7 +112,7 @@ by_h.plot(ax=ax, marker='o', ms=3); ax.set_xlabel('Nepal-time hour'); ax.set_yla
 fig.tight_layout(); fig.savefig(ROOT / 'docs' / 'screenshots' / 'error_by_hour.png', dpi=110)
 by_h.round(2).T"""),
     md("## 5. Export for the website"),
-    code("""w = export.export_weights(out['final'], out['cities'])
+    code("""w = export.export_weights(out['final'], out['cities'], res['safety_margin']['degC'])
 export.export_test_vectors(out['final'], out['cities'], out['jn'])
 rp = export.export_replay(out['act'])
 export.export_metrics(res)

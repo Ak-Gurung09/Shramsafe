@@ -71,12 +71,35 @@ export function headlineText(adv, o) {
   return { h1, h2, warn: (main[0] === 0 && main[1] === 24) || w.band === 3 };
 }
 
-/** Hours (0-23) where WBGT is at or above OSHA's unacclimatized action limit for this workload. */
+/**
+ * Hours (0-23) where WBGT is at or above OSHA's unacclimatized action limit for this workload.
+ * Uses the planning value (estimate + safety margin) when there is one, like the work/rest advice.
+ */
 export function newWorkerHours(adv, workload) {
   const lim = UNACCLIMATIZED_LIMIT_C[workload];
   const out = [];
-  adv.forEach((a, h) => { if (a && a.wbgt >= lim) out.push(h); });
+  adv.forEach((a, h) => { if (a && (a.plan ?? a.wbgt) >= lim) out.push(h); });
   return out;
+}
+
+// ---------------------------------------------------------------- shift planning (for supervisors)
+/** Contiguous [start, end) runs of no-limit hours (band 0) inside the working window. */
+export function coolWindows(adv) {
+  const out = [];
+  let start = null;
+  for (let i = WORK_START; i <= WORK_END; i++) {
+    const cool = i < WORK_END && adv[i] && adv[i].band === 0;
+    if (cool && start === null) start = i;
+    if (!cool && start !== null) { out.push([start, i]); start = null; }
+  }
+  return out;
+}
+
+/** Total Table 8-1 rest minutes the crew needs inside the working window. */
+export function restMinutes(adv) {
+  let m = 0;
+  for (let i = WORK_START; i < WORK_END; i++) if (adv[i]) m += adv[i].rest;
+  return m;
 }
 
 // ---------------------------------------------------------------- work/rest timer
