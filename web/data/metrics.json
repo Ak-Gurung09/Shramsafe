@@ -1,0 +1,254 @@
+{
+ "split": {
+  "train": [
+   2024
+  ],
+  "validate": [
+   2025
+  ],
+  "test": [
+   2026
+  ],
+  "months": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "climatology_years": [
+   2014,
+   2023
+  ]
+ },
+ "rows": {
+  "train": 43920,
+  "validate": 43920,
+  "test": 43920
+ },
+ "chosen": "gbm_0",
+ "test_overall": {
+  "model": {
+   "n": 43920,
+   "mae": 1.0119773253945983,
+   "bias": -0.2374508768590883,
+   "cat_acc": 0.6476775956284153,
+   "danger_hours": 22424,
+   "danger_shown_safe": 0.0028986799857295756,
+   "danger_underwarned": 0.3216196931858723
+  },
+  "raw_forecast": {
+   "n": 43920,
+   "mae": 1.5160579819868871,
+   "bias": -1.1247432436584892,
+   "cat_acc": 0.4961065573770492,
+   "danger_hours": 22424,
+   "danger_shown_safe": 0.02243132358187656,
+   "danger_underwarned": 0.5786657153050303
+  },
+  "persistence": {
+   "n": 43920,
+   "mae": 1.1439835410400803,
+   "bias": -0.019115822957075174,
+   "cat_acc": 0.6130009107468124,
+   "danger_hours": 22424,
+   "danger_shown_safe": 0.007536567962896896,
+   "danger_underwarned": 0.3230467356403853
+  },
+  "climatology": {
+   "n": 43920,
+   "mae": 1.2994209808492592,
+   "bias": -0.12882239136359347,
+   "cat_acc": 0.5539845173041894,
+   "danger_hours": 22424,
+   "danger_shown_safe": 0.004102747056724938,
+   "danger_underwarned": 0.46856047092401
+  }
+ },
+ "danger_definition": "actual Table 8-1 heat category >= 2 (WBGT >= 82 degF / 27.8 degC)",
+ "test_by_city": {
+  "bhairahawa": {
+   "model": {
+    "mae": 1.0046003088313928,
+    "cat_acc": 0.6621129326047359
+   },
+   "raw_forecast": {
+    "mae": 1.4219369413908796,
+    "cat_acc": 0.5300546448087432
+   },
+   "persistence": {
+    "mae": 1.1418743135731642,
+    "cat_acc": 0.619535519125683
+   },
+   "climatology": {
+    "mae": 1.3673967331110846,
+    "cat_acc": 0.5391621129326047
+   }
+  },
+  "bharatpur": {
+   "model": {
+    "mae": 1.151695169888518,
+    "cat_acc": 0.6265938069216758
+   },
+   "raw_forecast": {
+    "mae": 1.845644218067837,
+    "cat_acc": 0.44581056466302366
+   },
+   "persistence": {
+    "mae": 1.2120447095980436,
+    "cat_acc": 0.6152094717668488
+   },
+   "climatology": {
+    "mae": 1.3463957313685209,
+    "cat_acc": 0.5849271402550091
+   }
+  },
+  "biratnagar": {
+   "model": {
+    "mae": 0.9417241076013172,
+    "cat_acc": 0.636384335154827
+   },
+   "raw_forecast": {
+    "mae": 1.2857523741246546,
+    "cat_acc": 0.5066029143897997
+   },
+   "persistence": {
+    "mae": 1.103720268236545,
+    "cat_acc": 0.5892531876138434
+   },
+   "climatology": {
+    "mae": 1.2251586736998654,
+    "cat_acc": 0.5443989071038251
+   }
+  },
+  "birgunj": {
+   "model": {
+    "mae": 0.9824405926220575,
+    "cat_acc": 0.6564207650273224
+   },
+   "raw_forecast": {
+    "mae": 1.3995980478296146,
+    "cat_acc": 0.5188979963570127
+   },
+   "persistence": {
+    "mae": 1.1752079296378222,
+    "cat_acc": 0.6026867030965392
+   },
+   "climatology": {
+    "mae": 1.3467117359293646,
+    "cat_acc": 0.5264116575591985
+   }
+  },
+  "butwal": {
+   "model": {
+    "mae": 1.140018402551454,
+    "cat_acc": 0.6174863387978142
+   },
+   "raw_forecast": {
+    "mae": 1.9163646508578447,
+    "cat_acc": 0.4137067395264117
+   },
+   "persistence": {
+    "mae": 1.1199897634760883,
+    "cat_acc": 0.6236338797814208
+   },
+   "climatology": {
+    "mae": 1.3062818419395674,
+    "cat_acc": 0.5512295081967213
+   }
+  },
+  "dhangadhi": {
+   "model": {
+    "mae": 0.9997506118146188,
+    "cat_acc": 0.6609744990892532
+   },
+   "raw_forecast": {
+    "mae": 1.4632680855852074,
+    "cat_acc": 0.5307377049180327
+   },
+   "persistence": {
+    "mae": 1.1840345899021196,
+    "cat_acc": 0.6243169398907104
+   },
+   "climatology": {
+    "mae": 1.327633284350029,
+    "cat_acc": 0.5856102003642987
+   }
+  },
+  "janakpur": {
+   "model": {
+    "mae": 0.9163362954052611,
+    "cat_acc": 0.6470856102003643
+   },
+   "raw_forecast": {
+    "mae": 1.4197308152500383,
+    "cat_acc": 0.4808743169398907
+   },
+   "persistence": {
+    "mae": 1.080542377919339,
+    "cat_acc": 0.6079234972677595
+   },
+   "climatology": {
+    "mae": 1.258924137430425,
+    "cat_acc": 0.5070582877959927
+   }
+  },
+  "mahendranagar": {
+   "model": {
+    "mae": 1.0005522244929614,
+    "cat_acc": 0.6730418943533698
+   },
+   "raw_forecast": {
+    "mae": 1.7667563421010604,
+    "cat_acc": 0.47859744990892533
+   },
+   "persistence": {
+    "mae": 1.1656378956909894,
+    "cat_acc": 0.6247723132969034
+   },
+   "climatology": {
+    "mae": 1.264380209146316,
+    "cat_acc": 0.5976775956284153
+   }
+  },
+  "nepalgunj": {
+   "model": {
+    "mae": 1.0424824906172712,
+    "cat_acc": 0.6593806921675774
+   },
+   "raw_forecast": {
+    "mae": 1.3095874901403879,
+    "cat_acc": 0.5689890710382514
+   },
+   "persistence": {
+    "mae": 1.1473700648575214,
+    "cat_acc": 0.6254553734061931
+   },
+   "climatology": {
+    "mae": 1.333580808373332,
+    "cat_acc": 0.5623861566484517
+   }
+  },
+  "rajbiraj": {
+   "model": {
+    "mae": 0.9401730501211313,
+    "cat_acc": 0.6372950819672131
+   },
+   "raw_forecast": {
+    "mae": 1.3319408545213482,
+    "cat_acc": 0.48679417122040075
+   },
+   "persistence": {
+    "mae": 1.1094134975091694,
+    "cat_acc": 0.5972222222222222
+   },
+   "climatology": {
+    "mae": 1.217746653144086,
+    "cat_acc": 0.5409836065573771
+   }
+  }
+ },
+ "weak_en": "Errors are largest in Bharatpur (average 1.15 \u00b0C). For 32% of dangerous hours the model still shows a lower heat row than really happened (raw forecast: 58%). It learns to match ERA5, a 25 km computer grid, not a thermometer at your work site.",
+ "weak_ne": "\u092d\u0930\u0924\u092a\u0941\u0930 \u092e\u093e \u0917\u0932\u094d\u0924\u0940 \u0938\u092c\u0948\u092d\u0928\u094d\u0926\u093e \u092c\u0922\u0940 \u091b (\u0914\u0938\u0924 \u0967.\u0967\u096b \u00b0C)\u0964 \u0916\u0924\u0930\u0928\u093e\u0915 \u0918\u0923\u094d\u091f\u093e\u092e\u0927\u094d\u092f\u0947 \u0969\u0968% \u092e\u093e \u092e\u094b\u0921\u0947\u0932\u0932\u0947 \u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915\u092d\u0928\u094d\u0926\u093e \u0915\u092e \u0917\u0930\u094d\u092e\u0940 \u0926\u0947\u0916\u093e\u0909\u0901\u091b (\u0938\u091a\u094d\u092f\u093e\u0909\u0928\u0941 \u0905\u0918\u093f\u0915\u094b \u092a\u0942\u0930\u094d\u0935\u093e\u0928\u0941\u092e\u093e\u0928: \u096b\u096e%)\u0964 \u092f\u0938\u0932\u0947 ERA\u096b (\u0968\u096b \u0915\u093f.\u092e\u093f. \u0915\u094b \u0915\u092e\u094d\u092a\u094d\u092f\u0941\u091f\u0930 \u0917\u094d\u0930\u093f\u0921) \u0938\u0901\u0917 \u092e\u093f\u0932\u093e\u0909\u0928 \u0938\u093f\u0915\u094d\u091b, \u0924\u092a\u093e\u0908\u0902\u0915\u094b \u0915\u093e\u092e \u0917\u0930\u094d\u0928\u0947 \u0920\u093e\u0909\u0901\u0915\u094b \u0925\u0930\u094d\u092e\u094b\u092e\u093f\u091f\u0930\u0938\u0901\u0917 \u0939\u094b\u0907\u0928\u0964"
+}
