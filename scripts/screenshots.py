@@ -46,6 +46,9 @@ def main():
                     sw = page.evaluate("document.documentElement.scrollWidth")
                     if sw > width:
                         problems.append(f"horizontal scroll at {width}px ({lang},{theme}): scrollWidth={sw}")
+                    if lang == "en" and theme == "light":  # README hero: today's live forecast, first screen
+                        page.evaluate("window.scrollTo(0,0)")
+                        shoot(page, "hero_mobile" if width == 360 else "hero_desktop", full=False)
                     page.click("#replayBtn")
                     page.wait_for_selector(".banner.replay", timeout=10000)
                     page.wait_for_timeout(1500)
@@ -54,12 +57,6 @@ def main():
                     sw = page.evaluate("document.documentElement.scrollWidth")
                     if sw > width:
                         problems.append(f"horizontal scroll at {width}px ({lang},{theme}, replay): scrollWidth={sw}")
-                    if width == 1280 and lang == "en" and theme == "light":
-                        page.evaluate("window.scrollTo(0,0)")
-                        shoot(page, "hero_desktop_replay", full=False)
-                    if width == 360 and lang == "en" and theme == "light":
-                        page.evaluate("window.scrollTo(0,0)")
-                        shoot(page, "hero_mobile_top", full=False)  # README hero: first phone screen
                     if width == 360 and theme == "light":
                         with page.expect_download() as dl:
                             page.click("#shareBtn")

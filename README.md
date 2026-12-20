@@ -24,11 +24,11 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 
 <br>
 
-<img src="docs/screenshots/hero_mobile_top.png" alt="ShramSafe on a phone: headline and 24-hour day dial for a real hot day" width="190">
+<img src="docs/screenshots/hero_mobile.png" alt="ShramSafe on a phone: today's live forecast for Nepalgunj, heavy work, with the headline and the 24-hour day dial" width="190">
 &nbsp;
-<img src="docs/screenshots/hero_desktop_replay.png" alt="ShramSafe on a laptop: day dial next to the hour details and crew poster buttons" width="610">
+<img src="docs/screenshots/hero_desktop.png" alt="ShramSafe on a laptop: 7-day strip, headline, day dial and the advice for right now" width="610">
 
-<sub>Real screenshots in "Replay a real hot day" mode: 30 May 2024, Nepalgunj, heavy work (ERA5 data, labelled as history in the app).</sub>
+<sub>Real screenshots of the live, AI-corrected forecast on 20 December 2026: Nepalgunj, heavy work. A cool winter day, so every hour is "Work normally"; see the feature gallery for a real hot day.</sub>
 
 </div>
 
