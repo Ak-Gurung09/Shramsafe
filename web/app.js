@@ -81,6 +81,19 @@ const ICON_PATHS = [
   // band 3: shade umbrella (mostly rest)
   '<path d="M3 12a9 9 0 0 1 18 0z" fill="currentColor"/><path d="M12 12v7a2 2 0 0 1-4 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
 ];
+// Dial markers, shared with the legend so what you see on the dial is explained under it.
+const SUN_GLYPH = (r = 9) => {
+  let rays = "";
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4, x1 = Math.cos(a) * (r + 2), y1 = Math.sin(a) * (r + 2), x2 = Math.cos(a) * (r + 6), y2 = Math.sin(a) * (r + 6);
+    rays += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  return rays + `<circle r="${r}" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2.5"/>`;
+};
+// dark dot + white ring: stands out on every band colour in both themes
+const NW_DOT = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#2a1d12" stroke="#fff" stroke-width="2.5"/>`;
+const legendSvg = (inner) => `<span class="sw mark"><svg viewBox="-17 -17 34 34" aria-hidden="true">${inner}</svg></span>`;
+
 const bandIcon = (b) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[b]}</svg>`;
 const swatch = (b) => `<span class="sw" style="background:var(--b${b});color:var(--b${b}-ink)">${bandIcon(b)}</span>`;
 
@@ -341,7 +354,10 @@ function render() {
   $("headline").classList.toggle("warn", hl.warn);
   S.nw = S.newWorker ? newWorkerHours(adv, S.work) : [];
   const nwText = S.newWorker && S.nw.length
-    ? " " + t("newworker_count", { n: num(S.nw.filter((h) => h >= WORK_START && h < WORK_END).length), limit: num(UNACCLIMATIZED_LIMIT_C[S.work]) })
+    ? " " + (() => {
+      const n = S.nw.filter((h) => h >= WORK_START && h < WORK_END).length;
+      return t(n === 1 ? "newworker_count_one" : "newworker_count", { n: num(n), limit: num(UNACCLIMATIZED_LIMIT_C[S.work]) });
+    })()
     : "";
   $("headline2").textContent = hl.h2 + nwText;
   S.speech = hl.h1 + " " + hl.h2 + nwText;
@@ -349,7 +365,7 @@ function render() {
   const isToday = S.mode !== "replay" && S.day === 0 && day.date === nowLocal().date;
   if (S.selHour === null) S.selHour = isToday ? nowLocal().hour : adv.reduce((m, a, i) => (a && (m === null || a.wbgt > adv[m].wbgt) ? i : m), null);
   drawDial(adv, isToday);
-  drawLegend();
+  drawLegend(isToday);
   drawHourCard(adv);
   drawNowCard(adv, isToday);
   drawMetrics();
@@ -410,7 +426,9 @@ function drawDial(adv, isToday) {
     const b = a ? a.band : null;
     const fill = b === null ? "var(--line)" : `var(--b${b})`;
     const [ix, iy] = pt(angleOf(h + 0.5), (R_IN + R_OUT) / 2);
-    const label = t("dial_segment", { from: hourLabel(h), to: hourLabel(h + 1), band: b === null ? "—" : t("band" + b) });
+    const isNw = (S.nw || []).includes(h);
+    const label = t("dial_segment", { from: hourLabel(h), to: hourLabel(h + 1), band: b === null ? "—" : t("band" + b) }) +
+      (isNw ? ". " + t("legend_newworker") : "");
     const delay = h * 30;
     html += `<g class="seg-g${h === S.selHour ? " sel" : ""}" data-h="${h}" role="button" tabindex="${h === S.selHour ? 0 : -1}" aria-label="${label}" aria-pressed="${h === S.selHour}">` +
       `<path class="seg${animate ? " fill-in" : ""}" style="animation-delay:${delay}ms" d="${arcPath(h)}" fill="${fill}"/>` +
@@ -418,8 +436,8 @@ function drawDial(adv, isToday) {
       `</g>`;
   }
   for (const h of S.nw || []) {
-    const [dx, dy] = pt(angleOf(h + 0.5), R_OUT - 7);
-    html += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5" aria-hidden="true" pointer-events="none"/>`;
+    const [dx, dy] = pt(angleOf(h + 0.5), R_IN + 9); // inner edge, away from the sun on the outer edge
+    html += `<g aria-hidden="true" pointer-events="none">${NW_DOT(dx.toFixed(1), dy.toFixed(1))}</g>`;
   }
   const labels = narrow ? [[0, "middle"], [12, "middle"]] : [[0, "middle"], [6, "end"], [12, "middle"], [18, "start"]];
   for (const [h, anchor] of labels) {
@@ -439,7 +457,7 @@ function drawDial(adv, isToday) {
     const frac = now.getUTCHours() + now.getUTCMinutes() / 60;
     const [sx, sy] = pt(angleOf(frac), R_OUT + 2);
     html += `<g class="sun" style="transform:translate(${CX}px,${CY}px)" data-to="translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)" aria-hidden="true">` +
-      `<circle r="11" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2.5"/><circle r="4" fill="var(--ink)"/></g>`;
+      `${SUN_GLYPH(8)}</g>`;
   }
   svg.innerHTML = html;
   const sun = svg.querySelector(".sun");
@@ -466,8 +484,11 @@ function selectHour(h, adv, focus) {
   if (focus) $("dial").querySelector(`[data-h="${h}"]`)?.focus();
 }
 
-function drawLegend() {
-  $("legend").innerHTML = [0, 1, 2, 3].map((b) => `<li>${swatch(b)}${t("band" + b)}</li>`).join("");
+function drawLegend(isToday) {
+  let html = [0, 1, 2, 3].map((b) => `<li>${swatch(b)}${t("band" + b)}</li>`).join("");
+  if (isToday) html += `<li>${legendSvg(SUN_GLYPH(8))}${t("legend_now")}</li>`;
+  if (S.newWorker && S.nw?.length) html += `<li>${legendSvg(NW_DOT(0, 0).replace('r="5.5"', 'r="8"'))}${t("legend_newworker")}</li>`;
+  $("legend").innerHTML = html;
 }
 
 function hourDetailHTML(a, h) {

@@ -132,5 +132,8 @@
   "map_offline": "The map needs internet. You can still tap a town above.",
   "map_loading": "Loading the map…",
   "map_picked": "Chosen: near {city} ({km} km). Tap \"Use this place\".",
-  "link_has_place": "The link includes the place you chose (to about 1 km)."
+  "link_has_place": "The link includes the place you chose (to about 1 km).",
+  "legend_now": "Now",
+  "legend_newworker": "New workers: above the safe limit",
+  "newworker_count_one": "New workers: 1 working hour is above OSHA's limit of {limit} °C WBGT for this work."
 }

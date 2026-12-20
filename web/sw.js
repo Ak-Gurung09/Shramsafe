@@ -1,6 +1,6 @@
 // ShramSafe service worker: makes the site open offline and keeps the last forecast per town.
 // Bump VERSION when the list of shell files changes.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = "runtime-v1"; // forecasts and fonts; kept across versions
 
