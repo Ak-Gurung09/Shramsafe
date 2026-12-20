@@ -97,6 +97,26 @@ def main():
             page.locator("#mapPanel" if width == 360 else "#stepWhere").screenshot(path=str(OUT / f"map_panel_{width}.png"))
             print(f"saved docs/screenshots/map_panel_{width}.png")
             ctx.close()
+        # "New to this heat?" on the replay day: dots on the dial, legend entry and hour-card note
+        ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+        ctx.add_init_script("localStorage.setItem('shramsafe.theme','light');localStorage.setItem('shramsafe.newWorker','1');")
+        page = ctx.new_page()
+        page.goto(URL + "?city=nepalgunj&work=heavy&lang=en", wait_until="networkidle")
+        page.wait_for_selector("#headline:not(:empty)", timeout=15000)
+        page.click("#replayBtn")
+        page.wait_for_selector(".banner.replay", timeout=10000)
+        page.wait_for_timeout(1500)
+        page.add_style_tag(content=".top{position:static}")
+        page.evaluate("window.scrollTo(0,0)")  # bounding boxes are viewport-relative; clip uses page coords
+        page.wait_for_timeout(200)
+        d = page.locator(".dial-wrap").bounding_box()
+        h = page.locator("#hourCard").bounding_box()
+        top = page.locator("#headline").bounding_box()["y"]
+        page.screenshot(path=str(OUT / "new_worker_markers.png"), full_page=True,
+                        clip={"x": d["x"] - 8, "y": top - 8, "width": h["x"] + h["width"] - d["x"] + 16,
+                              "height": max(d["y"] + d["height"], h["y"] + h["height"]) - top + 16})
+        print("saved docs/screenshots/new_worker_markers.png")
+        ctx.close()
         # first-run screen (no saved choices) at phone width
         ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
         page = ctx.new_page()

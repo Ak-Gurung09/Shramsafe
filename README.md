@@ -37,6 +37,9 @@ Pick your town and your kind of work. ShramSafe says which hours of today and to
 Also:
 - **7-day view** for planning shifts (days 3–7 are the raw forecast, labelled).
 - **New to this heat?** marks hours above OSHA's lower limit for workers not yet used to heat, with NIOSH's build-up rule.
+
+  <img src="docs/screenshots/new_worker_markers.png" alt="Day dial with 'New to this heat?' on: dark dots mark hours above OSHA's 23 °C WBGT limit for heavy work, explained in the legend and in the hour card" width="620">
+
 - **Works offline and installs like an app:** a service worker keeps the site and the last forecast; a saved real forecast is refreshed daily as a backup.
 - **Share link** (`?city=nepalgunj&work=heavy&lang=ne`) with a preview image for WhatsApp/Viber.
 - The map (OpenStreetMap) only accepts spots inside the 20 Terai districts; the forecast is for that exact spot.
