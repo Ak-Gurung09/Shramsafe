@@ -12,6 +12,13 @@ Pick your town and your kind of work. ShramSafe says which hours of today and to
 </p>
 <sub>Real screenshots in "Replay a real hot day" mode: 30 May 2024, Nepalgunj, heavy work (ERA5 data, labelled as history in the app).</sub>
 
+<p align="center">
+  <img src="docs/screenshots/map_panel_360.png" alt="Choose on map on a phone: OpenStreetMap with the Terai outline, a pin near Butwal and a Use this place button" width="260">
+  &nbsp;
+  <img src="docs/screenshots/map_panel_1280.png" alt="Step 1 on a laptop: town buttons above the Terai-only map with a pin placed by GPS" width="560">
+</p>
+<sub>"Choose on map": only spots inside the 20 Terai districts (outlined) are accepted; the forecast is for that exact spot. Map © OpenStreetMap contributors.</sub>
+
 ## The problem
 
 - Nepal's record high, 46.4 °C, was measured in the Terai, at Dhangadhi ([DHM](https://dpnet.org.np/public/uploads/files/Heat_Wave_DHM_DPNET_Govind%202024-05-05%2008-49-54.pdf)), and the Terai had 50 days above 40 °C in 2024 ([GHHIN/CEEW, citing DHM](https://www.ceew.in/sites/default/files/ceew-nepal-warming-world-heat-health-action.pdf)).

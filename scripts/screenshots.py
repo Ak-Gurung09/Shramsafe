@@ -80,6 +80,23 @@ def main():
         page.screenshot(path=str(ROOT / "web" / "og.png"))
         print("saved web/og.png")
         ctx.close()
+        # "Choose on map" panel: GPS mocked to a spot in Rupandehi so a pin is shown
+        for width, height, scale in ((360, 780, 2), (1280, 860, 1)):
+            ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=scale,
+                                      geolocation={"latitude": 27.62, "longitude": 83.41}, permissions=["geolocation"])
+            ctx.add_init_script("localStorage.setItem('shramsafe.theme','light');localStorage.setItem('shramsafe.lang','en');")
+            page = ctx.new_page()
+            page.goto(URL, wait_until="networkidle")
+            page.click("#mapBtn")
+            page.wait_for_selector(".leaflet-tile-loaded", timeout=20000)
+            page.click("#mapGps")
+            page.wait_for_function("!document.getElementById('mapUse').disabled", timeout=15000)
+            page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(1200)
+            page.add_style_tag(content=".top{position:static}")  # keep the sticky header out of element shots
+            page.locator("#mapPanel" if width == 360 else "#stepWhere").screenshot(path=str(OUT / f"map_panel_{width}.png"))
+            print(f"saved docs/screenshots/map_panel_{width}.png")
+            ctx.close()
         # first-run screen (no saved choices) at phone width
         ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
         page = ctx.new_page()
