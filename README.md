@@ -247,7 +247,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 - WBGT is computed for a person in the sun. Shade lowers it; heavy clothing raises the risk.
 - Table 8-1 comes from US military guidance (via NIOSH) and gives nothing below 78 °F WBGT. The app says so instead of inventing numbers.
 - General guidance, not medical advice.
-- The Nepali text is machine-drafted. **TODO: reviewed by a native-speaking teammate** (every string is listed in `web/i18n/ne.json` `_review_keys`).
+- The Nepali text is machine-drafted (every string is listed for review in `web/i18n/ne.json` `_review_keys`).
 - The model was trained and tested on April–September only. October turned out about as hot as April in the data, and the app runs year-round, so accuracy outside April–September is not validated.
 - During development a debug run on four towns printed test-season numbers before the final run; nothing was changed after it ([DECISIONS D24](docs/DECISIONS.md)).
 
