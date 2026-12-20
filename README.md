@@ -274,9 +274,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 - **Font:** Mukta (Ek Type, SIL OFL).
 - **Data:** Open-Meteo (CC BY 4.0), ERA5 (Copernicus C3S), GeoNames.
 
-## Team
-
-**GAIA**
+## Team: GAIA
 
 | Role | Name | Work done |
 |---|---|---|
