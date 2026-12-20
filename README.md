@@ -47,13 +47,7 @@ Also:
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Open-Meteo forecast<br/>hourly, no key] --> B[Heat stress: WBGT<br/>Liljegren 2008]
-  B --> C[AI bias correction<br/>trained on 2024-25]
-  C --> D[Work/rest + water<br/>NIOSH 2016 Table 8-1]
-  D --> E[Day Dial, headline,<br/>poster, share image]
-```
+<p align="center"><img src="docs/how-it-works.svg" alt="How it works: Open-Meteo forecast, then heat stress (WBGT, Liljegren 2008), then AI correction trained on 2024-25, then work/rest and water from NIOSH 2016 Table 8-1, then the Day Dial, headline, poster and share image" width="900"></p>
 
 The browser fetches the forecast and computes **WBGT** (Wet Bulb Globe Temperature), the heat measure NIOSH recommends for workers ([NIOSH 2016](https://www.cdc.gov/niosh/docs/2016-106/pdfs/2016-106.pdf)), with the Liljegren method used by OSHA's WBGT calculator ([OSHA](https://www.osha.gov/heat-exposure/wbgt-calculator)). A small model corrects the forecast's repeating errors. Each hour's WBGT is looked up in NIOSH Table 8-1 for the chosen work type, exactly as published. Everything runs in the browser: no server, no API key.
 

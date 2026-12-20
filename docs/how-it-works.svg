@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 176" width="960" height="176" role="img" aria-labelledby="t d">
+  <title id="t">How ShramSafe works</title>
+  <desc id="d">Open-Meteo forecast, then heat stress (WBGT, Liljegren 2008), then AI bias correction trained on 2024-25, then work/rest and water from NIOSH 2016 Table 8-1, then the Day Dial, headline, poster and share image.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#5b4a3a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="176" rx="18" fill="#fbf5e9"/>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <!-- step boxes: x = 20 + i*188, width 160 -->
+    <g>
+      <rect x="20" y="28" width="160" height="120" rx="14" fill="#fffaf0" stroke="#d9c7a6" stroke-width="2"/>
+      <rect x="20" y="28" width="160" height="10" rx="5" fill="#35597e"/>
+      <text x="100" y="72" font-size="16" font-weight="700" fill="#2a1d12">Weather forecast</text>
+      <text x="100" y="98" font-size="13" fill="#5b4a3a">Open-Meteo, hourly</text>
+      <text x="100" y="118" font-size="13" fill="#5b4a3a">no API key</text>
+    </g>
+    <g>
+      <rect x="208" y="28" width="160" height="120" rx="14" fill="#fffaf0" stroke="#d9c7a6" stroke-width="2"/>
+      <rect x="208" y="28" width="160" height="10" rx="5" fill="#e3a72f"/>
+      <text x="288" y="72" font-size="16" font-weight="700" fill="#2a1d12">Heat stress</text>
+      <text x="288" y="98" font-size="13" fill="#5b4a3a">WBGT in the sun</text>
+      <text x="288" y="118" font-size="13" fill="#5b4a3a">Liljegren 2008</text>
+    </g>
+    <g>
+      <rect x="396" y="28" width="160" height="120" rx="14" fill="#fffaf0" stroke="#d9c7a6" stroke-width="2"/>
+      <rect x="396" y="28" width="160" height="10" rx="5" fill="#2f6b3a"/>
+      <text x="476" y="72" font-size="16" font-weight="700" fill="#2a1d12">AI correction</text>
+      <text x="476" y="98" font-size="13" fill="#5b4a3a">fixes repeat errors</text>
+      <text x="476" y="118" font-size="13" fill="#5b4a3a">trained on 2024–25</text>
+    </g>
+    <g>
+      <rect x="584" y="28" width="160" height="120" rx="14" fill="#fffaf0" stroke="#d9c7a6" stroke-width="2"/>
+      <rect x="584" y="28" width="160" height="10" rx="5" fill="#a63a24"/>
+      <text x="664" y="72" font-size="16" font-weight="700" fill="#2a1d12">Work / rest + water</text>
+      <text x="664" y="98" font-size="13" fill="#5b4a3a">NIOSH 2016</text>
+      <text x="664" y="118" font-size="13" fill="#5b4a3a">Table 8-1</text>
+    </g>
+    <g>
+      <rect x="772" y="28" width="168" height="120" rx="14" fill="#2a1d12"/>
+      <text x="856" y="72" font-size="16" font-weight="700" fill="#fbf5e9">What workers see</text>
+      <text x="856" y="98" font-size="13" fill="#e8dcc6">Day Dial, headline</text>
+      <text x="856" y="118" font-size="13" fill="#e8dcc6">poster, share image</text>
+    </g>
+    <!-- arrows -->
+    <g stroke="#5b4a3a" stroke-width="2.5" marker-end="url(#a)">
+      <line x1="182" y1="88" x2="205" y2="88"/>
+      <line x1="370" y1="88" x2="393" y2="88"/>
+      <line x1="558" y1="88" x2="581" y2="88"/>
+      <line x1="746" y1="88" x2="769" y2="88"/>
+    </g>
+  </g>
+</svg>
