@@ -40,9 +40,14 @@ Also:
 
   <img src="docs/screenshots/new_worker_markers.png" alt="Day dial with 'New to this heat?' on: dark dots mark hours above OSHA's 23 °C WBGT limit for heavy work, explained in the legend and in the hour card" width="620">
 
+- **Work/rest timer:** one tap starts a countdown for this hour's work and rest minutes; the phone beeps and vibrates to switch, and reminds to drink every 15 minutes (NIOSH).
+
+  <img src="docs/screenshots/timer_360.png" alt="Work/rest timer on a phone: 44:58 left in the work phase and a reminder to drink a glass of water" width="240">
+
 - **Works offline and installs like an app:** a service worker keeps the site and the last forecast; a saved real forecast is refreshed daily as a backup.
 - **Share link** (`?city=nepalgunj&work=heavy&lang=ne`) with a preview image for WhatsApp/Viber.
 - The map (OpenStreetMap) only accepts spots inside the 20 Terai districts; the forecast is for that exact spot.
+- Accessible: 0 violations in an axe-core WCAG 2.1 AA audit (both languages, both themes), keyboard-usable dial, every colour paired with an icon and a word.
 - **Replay a real hot day** (the hottest day in the data for each town), **How do we know?** (method, real accuracy numbers, weaknesses), read-aloud where the phone has a voice, light/dark themes.
 
 ## How it works

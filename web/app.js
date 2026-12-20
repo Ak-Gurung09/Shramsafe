@@ -2,7 +2,8 @@
 import { wbgtLiljegren, cosZenith, advice, heatCategory, QT_TO_L } from "./heat.js";
 import { correct } from "./model.js";
 import { insideTerai, nearestTown, round2 } from "./geo.js";
-import { hourLabel as hourLabelFor, headlineText as headlineFor, newWorkerHours, numFor, UNACCLIMATIZED_LIMIT_C, WORK_START, WORK_END } from "./advice.js";
+import { hourLabel as hourLabelFor, headlineText as headlineFor, newWorkerHours, numFor, UNACCLIMATIZED_LIMIT_C, WORK_START, WORK_END,
+  timerPlan, phaseAt, clock } from "./advice.js";
 
 const NPT_MIN = 345; // Nepal Time = UTC+05:45
 const VARS = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "wind_speed_10m", "surface_pressure",
@@ -67,6 +68,8 @@ function applyStatic() {
   document.documentElement.lang = S.lang === "ne" ? "ne" : "en";
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => el.setAttribute("title", t(el.dataset.i18nTitle)));
+  $("langBtn").setAttribute("lang", S.lang === "en" ? "ne" : "en"); // the button names the other language
   $("themeTxt").textContent = S.theme === "dark" ? t("theme_light") : t("theme_dark");
 }
 
@@ -166,7 +169,7 @@ async function loadForecast() {
     try {
       const snap = await getJSON("data/snapshot.json");
       const c = snap.cities[city.id];
-      fc = { mode: "snapshot", fetched: new Date(snap.fetched_utc.replace("Z", ":00Z")), days: processHourly(c.hourly, city) };
+      fc = { mode: "snapshot", townOnly: true, fetched: new Date(snap.fetched_utc.replace("Z", ":00Z")), days: processHourly(c.hourly, city) };
     } catch {
       if (myReq === S.req) showFetchError();
       return;
@@ -239,6 +242,7 @@ function chooseCity(id, custom = null) {
   showFlow();
   syncURL();
   loadForecast();
+  if (S.work) focusAnswer();
   if (!S.work) $("stepWork").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
 }
 function chooseWork(w) {
@@ -249,6 +253,15 @@ function chooseWork(w) {
   showFlow();
   render();
   $("answer").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
+  focusAnswer();
+}
+
+// The buttons the user just pressed are hidden once the answer shows, so move focus to the headline
+// (otherwise keyboard and screen-reader users are dropped at the top of the page).
+function focusAnswer() {
+  const h = $("headline");
+  h.setAttribute("tabindex", "-1");
+  h.focus({ preventScroll: true });
 }
 function showFlow() {
   const ready = S.city && S.work;
@@ -303,7 +316,7 @@ function currentDay() {
 }
 
 function adviceFor(hours) {
-  return hours.map((h) => (h && Number.isFinite(h.wbgt) ? { ...advice(h.wbgt, S.work), wbgt: h.wbgt } : null));
+  return hours.map((h) => (h && Number.isFinite(h.wbgt) ? { ...advice(h.wbgt, S.work), wbgt: h.wbgt, temp: h.temp } : null));
 }
 
 function headlineText(adv) {
@@ -343,7 +356,8 @@ function render() {
   const day = currentDay();
   if (!day) return;
   if (S.mode === "replay") setBanner(t("replay_label", { date: fmtDate(day.date), city: S.lang === "ne" ? city.name_ne : city.name_en }), "replay");
-  else if (S.mode === "snapshot") setBanner(t("snapshot_label", { time: fmtDateTime(S.forecast.fetched) }) + (day.note ? " " + day.note : ""), "offline");
+  else if (S.mode === "snapshot") setBanner(t("snapshot_label", { time: fmtDateTime(S.forecast.fetched) }) + (day.note ? " " + day.note : "") +
+    (S.custom && S.forecast.townOnly ? " " + t("snapshot_town_note", { city: cname }) : ""), "offline");
   else setBanner((day.raw ? t("raw_days_note") : t("live_label")) + " · " + fmtDate(day.date), day.raw ? "offline" : "");
   if (S.mode !== "replay") drawDayStrip();
 
@@ -388,9 +402,9 @@ function drawDayStrip() {
     const worst = Math.max(...adv.filter(Boolean).map((a) => a.band));
     const restHours = adv.slice(WORK_START, WORK_END).filter((a) => a && a.band > 0).length;
     const label = `${dayName(i, iso)} ${num(Number(iso.slice(8)))}`;
-    html += `<button type="button" role="tab" class="day-chip" data-day="${i}" aria-selected="${i === S.day}" ` +
-      `aria-label="${label}: ${t("band" + worst)}, ${t("rest_hours", { n: num(restHours) })}">` +
-      `<span class="dname">${label}</span>${swatch(worst)}<span class="dsub">${restHours ? t("rest_hours", { n: num(restHours) }) : t("band0_short")}</span></button>`;
+    html += `<button type="button" role="tab" class="day-chip" data-day="${i}" aria-selected="${i === S.day}">` +
+      `<span class="dname">${label}</span>${swatch(worst)}<span class="dsub">${restHours ? t("rest_hours", { n: num(restHours) }) : t("band0_short")}</span>` +
+      `<span class="sr-only">, ${t("band" + worst)}</span></button>`;
   }
   strip.innerHTML = html;
   strip.querySelectorAll(".day-chip").forEach((b) => {
@@ -491,7 +505,7 @@ function drawLegend(isToday) {
   $("legend").innerHTML = html;
 }
 
-function hourDetailHTML(a, h) {
+function hourDetailHTML(a, h, withTimer = false) {
   if (!a) return `<p>${t("tap_hint")}</p>`;
   const wr = a.rest > 0 ? t("now_work_rest", { w: num(a.work), r: num(a.rest) }) : t("now_normal");
   const cat = a.category === 0 ? t("category_below") : t("category_row", { range: num(CATEGORY_RANGES_F[a.category]) });
@@ -499,7 +513,8 @@ function hourDetailHTML(a, h) {
     `<p><b>${wr}</b></p><p>💧 ${waterText(a)}</p>` +
     (S.newWorker && S.nw?.includes(h)
       ? `<p class="nw"><b>${t("newworker_badge", { limit: num(UNACCLIMATIZED_LIMIT_C[S.work]) })}</b> ${t("newworker_rule")}</p>` : "") +
-    `<p class="small">${t("wbgt_value", { v: num(a.wbgt.toFixed(1)) })} · ${cat}</p>`;
+    `<p class="small">${Number.isFinite(a.temp) ? t("air_temp", { v: num(Math.round(a.temp)) }) + " · " : ""}${t("wbgt_value", { v: num(a.wbgt.toFixed(1)) })} · ${cat}</p>` +
+    (withTimer ? `<button type="button" class="wide timer-start" data-timer><span aria-hidden="true">⏱</span> ${t("timer_start")}</button>` : "");
 }
 
 function drawHourCard(adv) {
@@ -514,7 +529,8 @@ function drawNowCard(adv, isToday) {
   if (!isToday) return;
   const h = nowLocal().hour;
   card.style.borderColor = adv[h] ? `var(--b${adv[h].band})` : "";
-  card.innerHTML = `<h3>${t("now_title")} · ${hourLabel(h)}</h3>` + hourDetailHTML(adv[h], h);
+  card.innerHTML = `<h3>${t("now_title")} · ${hourLabel(h)}</h3>` + hourDetailHTML(adv[h], h, !T.on);
+  card.querySelector("[data-timer]")?.addEventListener("click", startTimer);
 }
 
 // ---------------------------------------------------------------- how do we know
@@ -643,6 +659,102 @@ function setTheme(th) {
   store.set("theme", th);
 }
 
+// ---------------------------------------------------------------- work/rest timer
+// Uses this hour's Table 8-1 minutes for today's forecast; re-reads them at every new cycle.
+const T = { on: false, start: 0, plan: null, phase: null, waterDue: 0, iv: null, wake: null, audio: null };
+
+function todayAdviceNow() {
+  if (!S.forecast || S.mode === "replay") return null;
+  const now = nowLocal();
+  const hs = S.forecast.days.get(now.date);
+  if (!hs || !hs[now.hour]) return null;
+  const h = hs[now.hour];
+  return { ...advice(h.wbgt, S.work), wbgt: h.wbgt };
+}
+
+function beep(times = 2) {
+  try {
+    T.audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = T.audio;
+    for (let i = 0; i < times; i++) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + i * 0.35 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.35 + 0.25);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.35);
+      o.stop(ctx.currentTime + i * 0.35 + 0.3);
+    }
+  } catch { /* no audio */ }
+  navigator.vibrate?.(times > 1 ? [300, 150, 300] : [300]);
+}
+
+function startTimer() {
+  T.on = true;
+  T.start = Date.now();
+  T.plan = timerPlan(todayAdviceNow());
+  T.phase = "work";
+  T.waterDue = 0;
+  $("timer").hidden = false;
+  beep(1); // also unlocks audio on phones: it must start from a tap
+  clearInterval(T.iv);
+  T.iv = setInterval(tickTimer, 1000);
+  tickTimer();
+  // keep the screen on while the timer runs (not awaited: the timer must not wait for it)
+  navigator.wakeLock?.request("screen").then((w) => { T.wake = w; }).catch(() => { T.wake = null; });
+  drawNowCard(S.adv || [], S.mode !== "replay" && S.day === 0);
+  $("timerStop").focus();
+}
+
+function stopTimer() {
+  T.on = false;
+  clearInterval(T.iv);
+  T.wake?.release?.().catch(() => {});
+  T.wake = null;
+  $("timer").hidden = true;
+  document.title = "ShramSafe";
+  render();
+}
+
+function tickTimer() {
+  let sec = (Date.now() - T.start) / 1000;
+  let p = phaseAt(sec, T.plan);
+  if (p.cycleDone) { // new hour of work: pick up this hour's minutes (they change through the day)
+    T.start = Date.now();
+    T.plan = timerPlan(todayAdviceNow());
+    T.waterDue = 0;
+    sec = 0;
+    p = phaseAt(0, T.plan);
+  }
+  if (p.phase !== T.phase) { T.phase = p.phase; beep(2); }
+  if (p.waterDue > T.waterDue) { T.waterDue = p.waterDue; beep(1); $("timerMsg").textContent = t("timer_water"); }
+  else if (p.phase === "rest") $("timerMsg").textContent = t("timer_rest_hint");
+  else if (Math.floor(sec) % 60 === 0) $("timerMsg").textContent = T.plan.rest ? "" : t("timer_no_rest");
+  const label = t(p.phase === "work" ? "timer_work" : "timer_rest");
+  $("timerPhase").textContent = label;
+  $("timerClock").textContent = num(clock(p.left));
+  $("timerPlan").textContent = t("timer_plan", { w: num(T.plan.work), r: num(T.plan.rest) });
+  $("timer").dataset.phase = p.phase;
+  document.title = `${clock(p.left)} ${label} · ShramSafe`;
+}
+
+// ---------------------------------------------------------------- install
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installEvt = e;
+  $("installBtn").hidden = false;
+});
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
+async function installApp() {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice.catch(() => null);
+  installEvt = null;
+  $("installBtn").hidden = true;
+}
+
 function syncURL() {
   try {
     const u = new URL(location.href);
@@ -709,6 +821,8 @@ async function init() {
   $("shareBtn").onclick = shareImage;
   $("linkBtn").onclick = shareLink;
   $("speakBtn").onclick = speak;
+  $("timerStop").onclick = stopTimer;
+  $("installBtn").onclick = installApp;
   $("prevHour").onclick = () => { if (S.adv) selectHour(((S.selHour ?? 0) + 23) % 24, S.adv); };
   $("nextHour").onclick = () => { if (S.adv) selectHour(((S.selHour ?? -1) + 1) % 24, S.adv); };
   $("nwToggle").onchange = (e) => { S.newWorker = e.target.checked; store.set("newWorker", S.newWorker ? "1" : "0"); render(); };

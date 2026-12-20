@@ -78,3 +78,41 @@ test("new-worker hours use OSHA Table 2 action limits", () => {
   assert.deepEqual(newWorkerHours(adv, "heavy"), Array.from({ length: 18 }, (_, i) => i + 6));
   assert.deepEqual(newWorkerHours(adv, "light"), Array.from({ length: 8 }, (_, i) => i + 16));
 });
+
+import { timerPlan, phaseAt, clock, WATER_EVERY_MIN } from "../advice.js";
+
+test("timer follows the Table 8-1 minutes", () => {
+  const plan = timerPlan({ work: 20, rest: 40 });
+  assert.deepEqual(plan, { work: 20, rest: 40 });
+  assert.deepEqual(phaseAt(0, plan), { phase: "work", left: 1200, cycleDone: false, water: false, waterDue: 0 });
+  assert.equal(phaseAt(1199, plan).phase, "work");
+  assert.deepEqual(phaseAt(1200, plan), { phase: "rest", left: 2400, cycleDone: false, water: false, waterDue: 1 });
+  assert.equal(phaseAt(3600, plan).cycleDone, true);
+});
+
+test("water reminder every 15 minutes of work only", () => {
+  const plan = timerPlan({ work: 60, rest: 0 });
+  const waters = [];
+  for (let s = 0; s < 3600; s++) if (phaseAt(s, plan).water) waters.push(s / 60);
+  assert.equal(WATER_EVERY_MIN, 15);
+  assert.deepEqual(waters, [15, 30, 45]);
+  // 20 min work: one reminder at 15 min, none during rest
+  const p2 = timerPlan({ work: 20, rest: 40 });
+  const w2 = [];
+  for (let s = 0; s < 3600; s++) if (phaseAt(s, p2).water) w2.push(s / 60);
+  assert.deepEqual(w2, [15]);
+});
+
+test("waterDue counts reminders even if ticks are skipped; none at the very end of work", () => {
+  const plan = { work: 60, rest: 0 };
+  assert.equal(phaseAt(899, plan).waterDue, 0);
+  assert.equal(phaseAt(905, plan).waterDue, 1); // tick at 900 s skipped: still due
+  assert.equal(phaseAt(3599, plan).waterDue, 3);
+  assert.equal(phaseAt(3600, plan).waterDue, 3); // 60 min = end of cycle, not a 4th reminder
+  assert.equal(phaseAt(1800, { work: 30, rest: 30 }).waterDue, 1);
+});
+
+test("no advice means continuous work with water reminders", () => {
+  assert.deepEqual(timerPlan(null), { work: 60, rest: 0 });
+  assert.equal(clock(605), "10:05");
+});

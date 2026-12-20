@@ -133,7 +133,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 1rem; display: grid; grid-tem
 .banner.offline { background: color-mix(in srgb, var(--mustard) 25%, var(--card)); color: var(--ink); }
 .day-strip { display: flex; gap: .4rem; margin: .8rem 0; overflow-x: auto; padding-bottom: .3rem; scroll-snap-type: x proximity; }
 .day-chip {
-  flex: 1 0 auto; min-width: 84px; min-height: 56px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg);
+  position: relative; flex: 1 0 auto; min-width: 84px; min-height: 56px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg);
   display: grid; justify-items: center; gap: .15rem; padding: .35rem .5rem; scroll-snap-align: start;
 }
 .day-chip .dname { font-weight: 800; font-size: 1rem; line-height: 1.1; }
@@ -230,3 +230,27 @@ tr.ours td { font-weight: 800; background: color-mix(in srgb, var(--paddy) 12%, 
   .poster td.adv { display: flex; align-items: center; gap: 2mm; }
   .poster .foot-note { font-size: 8.5pt; margin-top: 3mm; }
 }
+
+/* ---------- helpers ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#headline:focus { outline: none; }
+#headline:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+/* ---------- work/rest timer (bottom sheet) ---------- */
+.timer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  max-width: 640px; margin: 0 auto; padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom));
+  background: var(--ink); color: var(--bg); border-radius: 18px 18px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .25);
+}
+.timer[data-phase="rest"] { background: var(--cloud); color: #fff; }
+[data-theme="dark"] .timer { background: #f6ecdc; color: #2a1d12; }
+[data-theme="dark"] .timer[data-phase="rest"] { background: #9cc0e4; color: #10161d; }
+.timer .small { color: inherit; opacity: .85; margin: .2rem 0 0; }
+.timer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.timer-phase { font-size: 1.15rem; font-weight: 800; }
+.timer-clock { font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.timer .pill { color: inherit; border-color: currentColor; }
+.timer-msg { min-height: 1.4em; margin: .4rem 0 0; font-weight: 700; }
+.timer-start { margin-top: .6rem; }
+body:has(.timer:not([hidden])) .foot { padding-bottom: 12rem; }

@@ -135,5 +135,18 @@
   "link_has_place": "The link includes the place you chose (to about 1 km).",
   "legend_now": "Now",
   "legend_newworker": "New workers: above the safe limit",
-  "newworker_count_one": "New workers: 1 working hour is above OSHA's limit of {limit} °C WBGT for this work."
+  "newworker_count_one": "New workers: 1 working hour is above OSHA's limit of {limit} °C WBGT for this work.",
+  "air_temp": "Air temperature: {v} °C",
+  "timer_start": "Start work/rest timer",
+  "timer_stop": "Stop",
+  "timer_title": "Work and rest timer",
+  "timer_work": "Work",
+  "timer_rest": "Rest in the shade",
+  "timer_plan": "This hour: work {w} min, rest {r} min",
+  "timer_water": "Drink a glass of water now.",
+  "timer_rest_hint": "Sit or stand in the shade. Drink water.",
+  "timer_no_rest": "No rest limit this hour. Water reminder every 15 minutes.",
+  "timer_keep_open": "Keep this page open: the phone beeps and vibrates when it is time to switch or drink.",
+  "install_app": "Install on this phone",
+  "snapshot_town_note": "(The saved forecast is for {city}, not your exact spot.)"
 }

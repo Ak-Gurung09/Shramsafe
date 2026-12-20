@@ -117,7 +117,19 @@ def main():
                               "height": max(d["y"] + d["height"], h["y"] + h["height"]) - top + 16})
         print("saved docs/screenshots/new_worker_markers.png")
         ctx.close()
-        # first-run screen (no saved choices) at phone width
+        # work/rest timer (bottom sheet) on today's forecast, clock fast-forwarded to the first water reminder
+        ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
+        ctx.add_init_script("localStorage.setItem('shramsafe.theme','light');")
+        page = ctx.new_page()
+        page.clock.install()
+        page.goto(URL + "?city=nepalgunj&work=heavy&lang=en", wait_until="networkidle")
+        page.clock.run_for(3000)
+        page.click("#nowCard [data-timer]")
+        page.clock.run_for(15 * 60 * 1000 + 2000)
+        page.screenshot(path=str(OUT / "timer_360.png"))
+        print("saved docs/screenshots/timer_360.png")
+        ctx.close()
+                # first-run screen (no saved choices) at phone width
         ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
         page = ctx.new_page()
         page.goto(URL, wait_until="networkidle")

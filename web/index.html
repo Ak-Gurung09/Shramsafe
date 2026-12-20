@@ -41,8 +41,8 @@
     </div>
   </div>
   <div class="top-actions">
-    <button id="themeBtn" class="pill" type="button" data-i18n-aria="theme_label"><span aria-hidden="true">◐</span> <span id="themeTxt"></span></button>
-    <button id="langBtn" class="pill lang" type="button" data-i18n="lang_switch" data-i18n-aria="lang_switch_label">नेपाली</button>
+    <button id="themeBtn" class="pill" type="button" data-i18n-title="theme_label"><span aria-hidden="true">◐</span> <span id="themeTxt"></span></button>
+    <button id="langBtn" class="pill lang" type="button" data-i18n="lang_switch" data-i18n-title="lang_switch_label">नेपाली</button>
   </div>
 </header>
 
@@ -96,6 +96,7 @@
       <button id="posterBtn" class="wide" type="button"><span aria-hidden="true">🖨</span> <span data-i18n="poster_btn"></span></button>
       <button id="shareBtn" class="wide" type="button"><span aria-hidden="true">⇪</span> <span data-i18n="share_btn"></span></button>
       <button id="linkBtn" class="wide ghost" type="button"><span aria-hidden="true">🔗</span> <span data-i18n="share_link"></span></button>
+      <button id="installBtn" class="wide ghost" type="button" hidden><span aria-hidden="true">⤓</span> <span data-i18n="install_app"></span></button>
       <button id="replayBtn" class="wide ghost" type="button"><span aria-hidden="true">↺</span> <span id="replayTxt" data-i18n="replay_btn"></span></button>
     </div>
     <p id="shareMsg" class="msg" role="status" aria-live="polite"></p>
@@ -122,6 +123,18 @@
   <p><a id="codeLink" href="https://github.com/Ak-Gurung09/Shramsafe" data-i18n="footer_code"></a></p>
 </footer>
 
+<div id="timer" class="timer" role="region" data-i18n-aria="timer_title" hidden>
+  <div class="timer-row">
+    <div>
+      <div id="timerPhase" class="timer-phase" aria-live="polite"></div>
+      <div id="timerClock" class="timer-clock"></div>
+      <div id="timerPlan" class="small"></div>
+    </div>
+    <button id="timerStop" type="button" class="pill"><span data-i18n="timer_stop"></span></button>
+  </div>
+  <p id="timerMsg" class="timer-msg" role="status" aria-live="assertive"></p>
+  <p class="small" data-i18n="timer_keep_open"></p>
+</div>
 <div id="poster" class="poster" aria-hidden="true"></div>
 <script type="module" src="app.js"></script>
 </body>

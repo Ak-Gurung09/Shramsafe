@@ -78,3 +78,35 @@ export function newWorkerHours(adv, workload) {
   adv.forEach((a, h) => { if (a && a.wbgt >= lim) out.push(h); });
   return out;
 }
+
+// ---------------------------------------------------------------- work/rest timer
+// NIOSH (2016): "drink 1 cup (8 oz.) of water every 15–20 minutes" -> remind every 15 min of work.
+export const WATER_EVERY_MIN = 15;
+
+/** Timer plan for one hour of Table 8-1 advice: work minutes, rest minutes (rest may be 0). */
+export function timerPlan(a) {
+  if (!a) return { work: 60, rest: 0 };
+  return { work: a.work, rest: a.rest };
+}
+
+/**
+ * Where we are in a work/rest cycle `sec` seconds after it started.
+ * Returns {phase: "work"|"rest", left: seconds left in this phase, cycleDone: bool, water: bool}
+ * water = a drink reminder falls in this second (every WATER_EVERY_MIN minutes of work, not at 0).
+ * waterDue = how many drink reminders are due so far; the app alerts when it goes up, so a
+ * skipped timer tick (phones slow down timers) never loses a reminder.
+ */
+export function phaseAt(sec, plan) {
+  const W = plan.work * 60, R = plan.rest * 60, C = W + R;
+  const s = Math.max(0, Math.floor(sec));
+  const waterDue = Math.floor((Math.min(s, W) - (s >= W && W % (WATER_EVERY_MIN * 60) === 0 ? 1 : 0)) / (WATER_EVERY_MIN * 60));
+  if (s >= C) return { phase: "rest", left: 0, cycleDone: true, water: false, waterDue };
+  if (s < W) {
+    const water = s > 0 && s % (WATER_EVERY_MIN * 60) === 0;
+    return { phase: "work", left: W - s, cycleDone: false, water, waterDue };
+  }
+  return { phase: "rest", left: C - s, cycleDone: false, water: false, waterDue };
+}
+
+/** mm:ss */
+export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
