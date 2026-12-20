@@ -60,6 +60,8 @@ def main():
                         page.emulate_media(media="screen")
                         page.set_viewport_size({"width": width, "height": height})
                     if width == 360 and lang == "en" and theme == "light":
+                        page.evaluate("window.scrollTo(0,0)")
+                        shoot(page, "hero_mobile_top", full=False)  # README hero: first phone screen
                         page.locator("#answer").screenshot(path=str(OUT / "hero_mobile_replay.png"))
                     if width == 360 and theme == "light":
                         with page.expect_download() as dl:
