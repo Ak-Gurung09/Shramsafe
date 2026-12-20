@@ -18,7 +18,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 [![License: MIT](https://img.shields.io/badge/license-MIT-a63a24)](LICENSE)
 [![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code_(Opus_5.5)-D97757)](https://claude.com/claude-code)
 
-<sub>Built by our team with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Opus 5.5) writing the code, model and docs.</sub>
+<sub>Built by our team with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Opus 5.5).</sub>
 
 [Notebook](model/shramsafe.ipynb) · [Sources](docs/SOURCES.md) · [Decisions](docs/DECISIONS.md) · Demo video: TODO
 
