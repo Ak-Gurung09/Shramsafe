@@ -276,7 +276,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 
 ## Team
 
-**Team name: GAIA**
+**GAIA**
 
 | Role | Name | Work done |
 |---|---|---|
