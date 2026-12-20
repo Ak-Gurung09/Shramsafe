@@ -6,10 +6,28 @@
 <title>ShramSafe — heat safety for outdoor work in the Terai</title>
 <meta name="description" content="Hour-by-hour heat safety for outdoor workers in Nepal's Terai: when to work, when to rest, how much water.">
 <meta name="theme-color" content="#2f6b3a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e3a72f'/%3E%3Cpath d='M18 40h28' stroke='%23a63a24' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ShramSafe — when to work and when to rest in the heat">
+<meta property="og:description" content="Hour-by-hour heat safety for outdoor workers in Nepal's Terai, in Nepali and English.">
+<meta property="og:url" content="https://ak-gurung09.github.io/Shramsafe/">
+<meta property="og:image" content="https://ak-gurung09.github.io/Shramsafe/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="heat.js">
+<link rel="modulepreload" href="model.js">
+<link rel="modulepreload" href="advice.js">
+<link rel="preload" href="data/cities.json" as="fetch" crossorigin>
+<link rel="preload" href="i18n/en.json" as="fetch" crossorigin>
+<link rel="preload" href="i18n/ne.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap"></noscript>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +35,7 @@
   <div class="brand">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="26" r="14" fill="var(--mustard)"/><path d="M6 50h52M14 58h36" stroke="var(--brick)" stroke-width="6" stroke-linecap="round"/></svg>
     <div>
-      <div class="name" data-i18n="app_name">ShramSafe</div>
+      <h1 class="name" data-i18n="app_name">ShramSafe</h1>
       <div class="tag" data-i18n="tagline"></div>
     </div>
   </div>
@@ -46,25 +64,28 @@
       <button id="chipWork" class="chip" type="button"></button>
     </div>
     <div id="modeBanner" class="banner" role="status" aria-live="polite"></div>
-    <div class="daytabs" role="tablist">
-      <button id="tabToday" role="tab" type="button" data-i18n="today"></button>
-      <button id="tabTomorrow" role="tab" type="button" data-i18n="tomorrow"></button>
-    </div>
+    <div id="dayStrip" class="day-strip" role="tablist"></div>
     <h2 id="headline" class="headline" aria-live="polite"></h2>
     <p id="headline2" class="headline2"></p>
     <div class="speak-row"><button id="speakBtn" class="pill" type="button" hidden><span aria-hidden="true">🔊</span> <span id="speakTxt" data-i18n="read_aloud"></span></button></div>
 
     <div class="dial-wrap">
       <svg id="dial" viewBox="-58 -4 456 352" role="group"></svg>
+      <div class="hour-nav">
+        <button id="prevHour" type="button" class="pill"><span aria-hidden="true">◀</span> <span data-i18n="hour_prev"></span></button>
+        <button id="nextHour" type="button" class="pill"><span data-i18n="hour_next"></span> <span aria-hidden="true">▶</span></button>
+      </div>
     </div>
     <ol class="legend" id="legend"></ol>
 
     <div id="hourCard" class="card hour-card" aria-live="polite"></div>
     <div id="nowCard" class="card now-card"></div>
+    <label class="nw-toggle"><input id="nwToggle" type="checkbox"> <span><b data-i18n="newworker_toggle"></b><br><small data-i18n="newworker_hint"></small></span></label>
 
     <div class="actions">
       <button id="posterBtn" class="wide" type="button"><span aria-hidden="true">🖨</span> <span data-i18n="poster_btn"></span></button>
       <button id="shareBtn" class="wide" type="button"><span aria-hidden="true">⇪</span> <span data-i18n="share_btn"></span></button>
+      <button id="linkBtn" class="wide ghost" type="button"><span aria-hidden="true">🔗</span> <span data-i18n="share_link"></span></button>
       <button id="replayBtn" class="wide ghost" type="button"><span aria-hidden="true">↺</span> <span id="replayTxt" data-i18n="replay_btn"></span></button>
     </div>
     <p id="shareMsg" class="msg" role="status" aria-live="polite"></p>

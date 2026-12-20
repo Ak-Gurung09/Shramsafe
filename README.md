@@ -27,7 +27,13 @@ Pick your town and your kind of work. ShramSafe says which hours of today and to
 
 **For the crew:** one tap prints an A4 bilingual schedule, or makes a picture to send to a WhatsApp/Viber group. One supervisor's phone can protect workers who have no smartphone.
 
-Also: **Replay a real hot day** (the hottest day in the data for each town), **How do we know?** (method, real accuracy numbers, weaknesses), offline fallback to a saved real forecast, read-aloud where the phone has a voice, light/dark themes.
+Also:
+- **7-day view** for planning shifts (days 3–7 are the raw forecast, labelled).
+- **New to this heat?** marks hours above OSHA's lower limit for workers not yet used to heat, with NIOSH's build-up rule.
+- **Works offline and installs like an app:** a service worker keeps the site and the last forecast; a saved real forecast is refreshed daily as a backup.
+- **Share link** (`?city=nepalgunj&work=heavy&lang=ne`) with a preview image for WhatsApp/Viber.
+- "Use my location" gets the forecast for your exact spot.
+- **Replay a real hot day** (the hottest day in the data for each town), **How do we know?** (method, real accuracy numbers, weaknesses), read-aloud where the phone has a voice, light/dark themes.
 
 ## How it works
 
@@ -107,6 +113,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 1. SMS or voice-call alerts for feature phones, sent the evening before a hot day.
 2. Pilot with one ward office and a few brick kilns: printed posters, feedback on the wording.
 3. Correct against DHM station observations where they can be obtained.
+4. Bikram Sambat dates in Nepali mode, a QR code on the printed poster, and a validated "working in shade" option.
 
 ## Built with
 

@@ -1,6 +1,7 @@
 // ShramSafe front end. No framework, no build step.
 import { wbgtLiljegren, cosZenith, advice, heatCategory, QT_TO_L } from "./heat.js";
 import { correct } from "./model.js";
+import { hourLabel as hourLabelFor, headlineText as headlineFor, newWorkerHours, numFor, UNACCLIMATIZED_LIMIT_C, WORK_START, WORK_END } from "./advice.js";
 
 const NPT_MIN = 345; // Nepal Time = UTC+05:45
 const VARS = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "wind_speed_10m", "surface_pressure",
@@ -23,7 +24,9 @@ const S = {
   theme: store.get("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   city: store.get("city"),
   work: store.get("work"),
-  day: 0, // 0 today, 1 tomorrow
+  day: 0, // 0 today, 1 tomorrow, ... up to 6
+  newWorker: store.get("newWorker") === "1",
+  custom: null, // {lat, lon, km} when the user shared GPS; city = nearest town
   mode: "live", // live | snapshot | replay
   selHour: null,
   req: 0,
@@ -41,22 +44,8 @@ const t = (key, vars = {}) => {
   for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(v);
   return s;
 };
-const DEV = "०१२३४५६७८९";
-const num = (n) => (S.lang === "ne" ? String(n).replace(/[0-9]/g, (d) => DEV[d]) : String(n));
-
-/** Clock label for a whole local hour (0-24). Nepali uses day-part words + "बजे". */
-function hourLabel(h, compact = false) {
-  h = ((h % 24) + 24) % 24;
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  if (S.lang === "ne") {
-    const part = h >= 4 && h < 12 ? "daypart_morning" : h >= 12 && h < 16 ? "daypart_day"
-      : h >= 16 && h < 19 ? "daypart_evening" : "daypart_night";
-    return compact ? `${t(part)} ${num(h12)}` : `${t(part)} ${num(h12)} ${t("oclock")}`;
-  }
-  if (h === 0) return t("midnight");
-  if (h === 12) return t("noon");
-  return `${h12} ${h < 12 ? t("am") : t("pm")}`;
-}
+const num = (n) => numFor(S.lang)(n);
+const hourLabel = (h, compact = false) => hourLabelFor(h, S.lang, t, compact);
 
 function fmtDateTime(d) {
   const lp = new Date(d.getTime() + NPT_MIN * 60000);
@@ -122,7 +111,7 @@ const localParts = (utcMs) => {
 const nowLocal = () => localParts(Date.now());
 
 /** Turn Open-Meteo hourly arrays (UTC) into days of 24 local hours. Local hour h is valid at h:45 NPT. */
-function processHourly(hourly, city) {
+function processHourly(hourly, city, point = city) {
   const days = new Map();
   for (let i = 0; i < hourly.time.length; i++) {
     const h = {};
@@ -131,7 +120,7 @@ function processHourly(hourly, city) {
     if (!ok) continue;
     const utc = Date.parse(hourly.time[i] + "Z");
     const lp = localParts(utc);
-    const cz = cosZenith(city.lat, city.lon, new Date(utc));
+    const cz = cosZenith(point.lat, point.lon, new Date(utc));
     h.wbgt_fcst = wbgtLiljegren(h.temperature_2m, h.relative_humidity_2m, h.surface_pressure, h.wind_speed_10m,
       h.shortwave_radiation_instant, h.direct_radiation_instant, cz);
     const wbgt = correct(S.weights, h, city.id, lp.doy, lp.hour);
@@ -146,21 +135,26 @@ async function loadForecast() {
   if (!city) return;
   const myReq = ++S.req;
   setBanner(t("loading"), "");
+  S.weights = await S.weightsP; // fetched in parallel at start-up; not needed to draw the choosers
+  const point = S.custom || city;
   const url = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
-    latitude: city.lat, longitude: city.lon, hourly: VARS.join(","), models: "best_match",
-    wind_speed_unit: "ms", timezone: "GMT", forecast_days: "3", past_days: "1",
+    latitude: point.lat, longitude: point.lon, hourly: VARS.join(","), models: "best_match",
+    wind_speed_unit: "ms", timezone: "GMT", forecast_days: "7", past_days: "1",
   });
   let fc;
   try {
-    const js = await getJSON(url, FETCH_TIMEOUT_MS);
-    fc = { mode: "live", fetched: new Date(), days: processHourly(js.hourly, city) };
+    const r = await fetchWithTimeout(url, FETCH_TIMEOUT_MS);
+    const js = await r.json();
+    // the service worker marks answers it served from its cache because the network failed
+    const cachedAt = r.headers.get("x-shramsafe-cached");
+    fc = { mode: cachedAt ? "snapshot" : "live", fetched: cachedAt ? new Date(cachedAt) : new Date(), days: processHourly(js.hourly, city, point) };
   } catch {
     try {
       const snap = await getJSON("data/snapshot.json");
       const c = snap.cities[city.id];
       fc = { mode: "snapshot", fetched: new Date(snap.fetched_utc.replace("Z", ":00Z")), days: processHourly(c.hourly, city) };
     } catch {
-      if (myReq === S.req) setBanner(t("error_generic"), "offline");
+      if (myReq === S.req) showFetchError();
       return;
     }
   }
@@ -168,6 +162,29 @@ async function loadForecast() {
   S.forecast = fc;
   if (S.mode !== "replay") S.mode = fc.mode;
   render();
+}
+
+async function fetchWithTimeout(url, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r;
+  } finally { clearTimeout(timer); }
+}
+
+function showFetchError() {
+  const b = $("modeBanner");
+  b.className = "banner offline";
+  b.innerHTML = "";
+  b.append(t("error_generic") + " ");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "pill inline";
+  btn.textContent = t("retry");
+  btn.onclick = loadForecast;
+  b.append(btn);
 }
 
 // ---------------------------------------------------------------- choose
@@ -196,19 +213,24 @@ function buildChoosers() {
   }
 }
 
-function chooseCity(id) {
+function chooseCity(id, custom = null) {
   S.city = id;
+  S.custom = custom;
   store.set("city", id);
+  store.set("custom", custom ? JSON.stringify(custom) : "");
+  S.day = 0;
   S.selHour = null;
   if (S.mode === "replay") S.mode = "live";
   buildChoosers();
   showFlow();
+  syncURL();
   loadForecast();
   if (!S.work) $("stepWork").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
 }
 function chooseWork(w) {
   S.work = w;
   store.set("work", w);
+  syncURL();
   buildChoosers();
   showFlow();
   render();
@@ -233,7 +255,8 @@ function useLocation() {
       if (km < bestKm) { bestKm = km; best = c; }
     }
     $("geoMsg").textContent = t("geo_picked", { city: S.lang === "ne" ? best.name_ne : best.name_en, km: num(Math.round(bestKm)) });
-    chooseCity(best.id);
+    // forecast for the exact spot (rounded to ~1 km, kept only on this device); correction uses the nearest town
+    chooseCity(best.id, { lat: Math.round(la * 100) / 100, lon: Math.round(lo * 100) / 100, km: Math.round(bestKm) });
   }, (err) => {
     $("geoMsg").textContent = err.code === 1 ? t("geo_denied") : t("geo_unavailable");
   }, { timeout: 10000, maximumAge: 600000 });
@@ -253,7 +276,11 @@ function currentDay() {
   if (!S.forecast) return null;
   const today = nowLocal().date;
   const wanted = new Date(Date.parse(today + "T00:00:00Z") + S.day * 864e5).toISOString().slice(0, 10);
-  if (S.forecast.days.has(wanted)) return { date: wanted, hours: S.forecast.days.get(wanted), note: "" };
+  if (S.forecast.days.has(wanted)) {
+    const hs = S.forecast.days.get(wanted);
+    // the model was trained and tested on ~1-day-ahead forecasts only: from day 3 on show the raw forecast
+    return { date: wanted, hours: S.day >= 2 ? hs.map((h) => (h ? { ...h, wbgt: h.raw } : null)) : hs, note: "", raw: S.day >= 2 };
+  }
   // saved snapshot older than today: show its latest complete days
   const full = [...S.forecast.days.entries()].filter(([, hs]) => hs.every(Boolean));
   if (!full.length) return null;
@@ -265,34 +292,18 @@ function adviceFor(hours) {
   return hours.map((h) => (h && Number.isFinite(h.wbgt) ? { ...advice(h.wbgt, S.work), wbgt: h.wbgt } : null));
 }
 
-function runs(adv) {
-  const out = [];
-  let start = null;
-  for (let i = 0; i <= 24; i++) {
-    const risky = i < 24 && adv[i] && adv[i].band > 0;
-    if (risky && start === null) start = i;
-    if (!risky && start !== null) { out.push([start, i]); start = null; }
-  }
-  return out;
+function headlineText(adv) {
+  const dayWord = S.mode === "replay" ? t("replay_day") : dayName(S.day);
+  return headlineFor(adv, { t, lang: S.lang, dayWord, workName: t("work_" + S.work) });
 }
 
-function headlineText(adv) {
-  const dayWord = S.mode === "replay" ? t("replay_day") : t(S.day ? "tomorrow" : "today");
-  const rs = runs(adv);
-  const worst = adv.reduce((m, a, i) => (a && (m === null || a.work < adv[m].work || (a.work === adv[m].work && a.wbgt > adv[m].wbgt)) ? i : m), null);
-  if (!rs.length) return { h1: t("headline_none", { day: dayWord, work: t("work_" + S.work) }), h2: "", warn: false };
-  let main = rs[0];
-  for (const r of rs) if (r[1] - r[0] > main[1] - main[0]) main = r;
-  let h1;
-  if (main[0] === 0 && main[1] === 24) h1 = t("headline_all", { day: dayWord });
-  else if (main[0] === 0) h1 = t("headline_start", { day: dayWord, b: hourLabel(main[1]) });
-  else if (main[1] === 24) h1 = t("headline_end", { day: dayWord, a: hourLabel(main[0]) });
-  else h1 = t("headline_mid", { day: dayWord, a: hourLabel(main[0]), b: hourLabel(main[1]) });
-  const w = adv[worst];
-  let h2 = t("headline_peak", { t: hourLabel(worst), w: num(w.work), r: num(w.rest) });
-  if (rs.length > 1) h2 += " " + t("headline_more");
-  return { h1, h2, warn: main[0] === 0 && main[1] === 24 || w.band === 3 };
+function dayName(i, iso) {
+  if (i === 0) return t("today");
+  if (i === 1) return t("tomorrow");
+  const d = new Date((iso || isoDayFromToday(i)) + "T00:00:00Z");
+  return t("weekdays_short").split(",")[d.getUTCDay()];
 }
+const isoDayFromToday = (i) => new Date(Date.parse(nowLocal().date + "T00:00:00Z") + i * 864e5).toISOString().slice(0, 10);
 
 function waterText(a) {
   if (!a || a.water_qt == null) return t("water_regular");
@@ -310,24 +321,29 @@ function render() {
   applyStatic();
   if (!S.city || !S.work) return;
   const city = S.cities.find((c) => c.id === S.city);
-  $("chipCity").textContent = "⌖ " + (S.lang === "ne" ? city.name_ne : city.name_en);
+  const cname = S.lang === "ne" ? city.name_ne : city.name_en;
+  $("chipCity").textContent = "⌖ " + (S.custom ? t("near_town", { city: cname, km: num(S.custom.km) }) : cname);
   $("chipWork").textContent = t("work_" + S.work);
-  $("tabToday").setAttribute("aria-selected", String(S.day === 0));
-  $("tabTomorrow").setAttribute("aria-selected", String(S.day === 1));
-  $("tabToday").parentElement.hidden = S.mode === "replay";
+  $("dayStrip").hidden = S.mode === "replay";
   $("replayTxt").textContent = t(S.mode === "replay" ? "replay_exit" : "replay_btn");
   const day = currentDay();
   if (!day) return;
   if (S.mode === "replay") setBanner(t("replay_label", { date: fmtDate(day.date), city: S.lang === "ne" ? city.name_ne : city.name_en }), "replay");
   else if (S.mode === "snapshot") setBanner(t("snapshot_label", { time: fmtDateTime(S.forecast.fetched) }) + (day.note ? " " + day.note : ""), "offline");
-  else setBanner(t("live_label") + " · " + fmtDate(day.date), "");
+  else setBanner((day.raw ? t("raw_days_note") : t("live_label")) + " · " + fmtDate(day.date), day.raw ? "offline" : "");
+  if (S.mode !== "replay") drawDayStrip();
 
   const adv = adviceFor(day.hours);
+  S.adv = adv;
   const hl = headlineText(adv);
   $("headline").textContent = hl.h1;
   $("headline").classList.toggle("warn", hl.warn);
-  $("headline2").textContent = hl.h2;
-  S.speech = hl.h1 + " " + hl.h2;
+  S.nw = S.newWorker ? newWorkerHours(adv, S.work) : [];
+  const nwText = S.newWorker && S.nw.length
+    ? " " + t("newworker_count", { n: num(S.nw.filter((h) => h >= WORK_START && h < WORK_END).length), limit: num(UNACCLIMATIZED_LIMIT_C[S.work]) })
+    : "";
+  $("headline2").textContent = hl.h2 + nwText;
+  S.speech = hl.h1 + " " + hl.h2 + nwText;
 
   const isToday = S.mode !== "replay" && S.day === 0 && day.date === nowLocal().date;
   if (S.selHour === null) S.selHour = isToday ? nowLocal().hour : adv.reduce((m, a, i) => (a && (m === null || a.wbgt > adv[m].wbgt) ? i : m), null);
@@ -336,9 +352,33 @@ function render() {
   drawHourCard(adv);
   drawNowCard(adv, isToday);
   drawMetrics();
-  const src = S.mode === "replay" ? S.replay.source : S.forecast?.mode === "snapshot" ? "Open-Meteo (saved)" : "Open-Meteo best_match";
-  $("footTime").textContent = t("footer_forecast", { time: S.forecast ? fmtDateTime(S.forecast.fetched) : "—" }) + " · " + src;
+  $("nwToggle").checked = S.newWorker;
+  $("footTime").textContent = S.mode === "replay"
+    ? t("footer_replay", { date: fmtDate(day.date) })
+    : t("footer_forecast", { time: S.forecast ? fmtDateTime(S.forecast.fetched) : "—" }) + " · Open-Meteo best_match" + (S.forecast?.mode === "snapshot" ? " (saved)" : "");
   buildPoster(day, adv, city);
+}
+
+function drawDayStrip() {
+  const strip = $("dayStrip");
+  if (!S.forecast) { strip.innerHTML = ""; return; }
+  let html = "";
+  for (let i = 0; i < 7; i++) {
+    const iso = isoDayFromToday(i);
+    const hs = S.forecast.days.get(iso);
+    if (!hs || hs.filter(Boolean).length < 20) continue; // skip incomplete days
+    const adv = hs.map((h) => (h ? advice(i >= 2 ? h.raw : h.wbgt, S.work) : null));
+    const worst = Math.max(...adv.filter(Boolean).map((a) => a.band));
+    const restHours = adv.slice(WORK_START, WORK_END).filter((a) => a && a.band > 0).length;
+    const label = `${dayName(i, iso)} ${num(Number(iso.slice(8)))}`;
+    html += `<button type="button" role="tab" class="day-chip" data-day="${i}" aria-selected="${i === S.day}" ` +
+      `aria-label="${label}: ${t("band" + worst)}, ${t("rest_hours", { n: num(restHours) })}">` +
+      `<span class="dname">${label}</span>${swatch(worst)}<span class="dsub">${restHours ? t("rest_hours", { n: num(restHours) }) : t("band0_short")}</span></button>`;
+  }
+  strip.innerHTML = html;
+  strip.querySelectorAll(".day-chip").forEach((b) => {
+    b.onclick = () => { S.day = +b.dataset.day; S.selHour = null; render(); };
+  });
 }
 
 // ---------------------------------------------------------------- dial
@@ -351,9 +391,18 @@ function arcPath(h) {
   return `M${x0.toFixed(2)},${y0.toFixed(2)}A${R_OUT},${R_OUT} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}L${x2.toFixed(2)},${y2.toFixed(2)}A${R_IN},${R_IN} 0 0 0 ${x3.toFixed(2)},${y3.toFixed(2)}Z`;
 }
 
+const isNarrow = () => window.matchMedia("(max-width: 520px)").matches;
+
 function drawDial(adv, isToday) {
   const svg = $("dial");
+  const narrow = isNarrow();
+  // phones: drop the 6 am / 6 pm side labels so the ring can fill the width (bigger tap targets)
+  svg.setAttribute("viewBox", narrow ? "4 -6 332 358" : "-58 -4 456 352");
   svg.setAttribute("aria-label", t("dial_label"));
+  // fill hour by hour only when a new day is shown, not on every tap or language switch
+  const key = [S.city, S.work, S.mode, S.day, currentDay()?.date].join("|");
+  const animate = !reduceMotion() && key !== S.dialKey;
+  S.dialKey = key;
   let html = `<circle cx="${CX}" cy="${CY}" r="${R_IN - 6}" fill="var(--bg2)"/>`;
   for (let h = 0; h < 24; h++) {
     const a = adv[h];
@@ -361,13 +410,18 @@ function drawDial(adv, isToday) {
     const fill = b === null ? "var(--line)" : `var(--b${b})`;
     const [ix, iy] = pt(angleOf(h + 0.5), (R_IN + R_OUT) / 2);
     const label = t("dial_segment", { from: hourLabel(h), to: hourLabel(h + 1), band: b === null ? "—" : t("band" + b) });
-    const delay = reduceMotion() ? 0 : h * 30;
+    const delay = h * 30;
     html += `<g class="seg-g${h === S.selHour ? " sel" : ""}" data-h="${h}" role="button" tabindex="${h === S.selHour ? 0 : -1}" aria-label="${label}" aria-pressed="${h === S.selHour}">` +
-      `<path class="seg fill-in" style="animation-delay:${delay}ms" d="${arcPath(h)}" fill="${fill}"/>` +
-      (b === null ? "" : `<g transform="translate(${(ix - 9).toFixed(1)},${(iy - 9).toFixed(1)}) scale(.75)" style="color:var(--b${b}-ink);pointer-events:none" class="fill-in" >${ICON_PATHS[b]}</g>`) +
+      `<path class="seg${animate ? " fill-in" : ""}" style="animation-delay:${delay}ms" d="${arcPath(h)}" fill="${fill}"/>` +
+      (b === null ? "" : `<g transform="translate(${(ix - 9).toFixed(1)},${(iy - 9).toFixed(1)}) scale(.75)" style="color:var(--b${b}-ink);pointer-events:none${animate ? `;animation-delay:${delay}ms` : ""}" class="${animate ? "fill-in" : ""}">${ICON_PATHS[b]}</g>`) +
       `</g>`;
   }
-  for (const [h, anchor] of [[0, "middle"], [6, "end"], [12, "middle"], [18, "start"]]) {
+  for (const h of S.nw || []) {
+    const [dx, dy] = pt(angleOf(h + 0.5), R_OUT - 7);
+    html += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5" aria-hidden="true" pointer-events="none"/>`;
+  }
+  const labels = narrow ? [[0, "middle"], [12, "middle"]] : [[0, "middle"], [6, "end"], [12, "middle"], [18, "start"]];
+  for (const [h, anchor] of labels) {
     const [x, y] = pt(angleOf(h), R_OUT + 12);
     const dy = h === 12 ? -2 : h === 0 ? 12 : 4;
     html += `<text class="dial-label" x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${hourLabel(h, true)}</text>`;
@@ -388,7 +442,10 @@ function drawDial(adv, isToday) {
   }
   svg.innerHTML = html;
   const sun = svg.querySelector(".sun");
-  if (sun) requestAnimationFrame(() => requestAnimationFrame(() => { sun.style.transform = sun.dataset.to; }));
+  if (sun) {
+    if (animate) requestAnimationFrame(() => requestAnimationFrame(() => { sun.style.transform = sun.dataset.to; }));
+    else sun.style.transform = sun.dataset.to;
+  }
   svg.querySelectorAll(".seg-g").forEach((g) => {
     g.addEventListener("click", () => selectHour(+g.dataset.h, adv));
     g.addEventListener("keydown", (e) => {
@@ -418,6 +475,8 @@ function hourDetailHTML(a, h) {
   const cat = a.category === 0 ? t("category_below") : t("category_row", { range: num(CATEGORY_RANGES_F[a.category]) });
   return `<div class="big">${swatch(a.band)}<span>${t("band" + a.band)}</span></div>` +
     `<p><b>${wr}</b></p><p>💧 ${waterText(a)}</p>` +
+    (S.newWorker && S.nw?.includes(h)
+      ? `<p class="nw"><b>${t("newworker_badge", { limit: num(UNACCLIMATIZED_LIMIT_C[S.work]) })}</b> ${t("newworker_rule")}</p>` : "") +
     `<p class="small">${t("wbgt_value", { v: num(a.wbgt.toFixed(1)) })} · ${cat}</p>`;
 }
 
@@ -439,7 +498,7 @@ function drawNowCard(adv, isToday) {
 // ---------------------------------------------------------------- how do we know
 function drawMetrics() {
   const m = S.metrics;
-  if (!m) return;
+  if (!m) { S.metricsP?.then((v) => { if (v && !S.metrics) { S.metrics = v; drawMetrics(); } }); return; }
   const pct = (x, d = 0) => num((x * 100).toFixed(d)) + "%";
   const rows = ["model", "raw_forecast", "persistence", "climatology"].map((k) => {
     const v = m.test_overall[k];
@@ -562,29 +621,56 @@ function setTheme(th) {
   store.set("theme", th);
 }
 
+function syncURL() {
+  try {
+    const u = new URL(location.href);
+    if (S.city) u.searchParams.set("city", S.city); else u.searchParams.delete("city");
+    if (S.work) u.searchParams.set("work", S.work); else u.searchParams.delete("work");
+    u.searchParams.set("lang", S.lang);
+    history.replaceState(null, "", u);
+  } catch { /* file:// or old browser */ }
+}
+
+async function shareLink() {
+  syncURL();
+  const url = location.href;
+  try {
+    if (navigator.share) { await navigator.share({ title: "ShramSafe", text: $("headline").textContent, url }); return; }
+  } catch { return; /* cancelled */ }
+  try { await navigator.clipboard.writeText(url); $("shareMsg").textContent = t("link_copied"); }
+  catch { $("shareMsg").textContent = url; }
+}
+
 async function init() {
   setTheme(S.theme);
-  const [en, ne, cities, weights, metrics] = await Promise.all([
-    getJSON("i18n/en.json"), getJSON("i18n/ne.json"), getJSON("data/cities.json"),
-    getJSON("data/weights.json").catch(() => null), getJSON("data/metrics.json").catch(() => null),
-  ]);
+  // deep link (?city=&work=&lang=) wins over the saved choice
+  const q = new URLSearchParams(location.search);
+  if (q.get("lang") === "en" || q.get("lang") === "ne") { S.lang = q.get("lang"); store.set("lang", S.lang); }
+  if (q.get("city")) S.city = q.get("city");
+  if (q.get("work")) S.work = q.get("work");
+  try { S.custom = q.get("city") ? null : JSON.parse(store.get("custom") || "null"); } catch { S.custom = null; }
+
+  // only strings and towns are needed to draw the first screen; the model loads after it
+  const [en, ne, cities] = await Promise.all([getJSON("i18n/en.json"), getJSON("i18n/ne.json"), getJSON("data/cities.json")]);
   S.strings = { en, ne };
   S.cities = cities.cities;
-  S.weights = weights;
-  S.metrics = metrics;
-  if (S.city && !S.cities.some((c) => c.id === S.city)) S.city = null;
+  if (S.city && !S.cities.some((c) => c.id === S.city)) { S.city = null; S.custom = null; }
   if (S.work && !WORKLOADS.includes(S.work)) S.work = null;
+  if (S.city) store.set("city", S.city);
+  if (S.work) store.set("work", S.work);
 
-  $("langBtn").onclick = () => { S.lang = S.lang === "en" ? "ne" : "en"; store.set("lang", S.lang); buildChoosers(); render(); updateSpeakBtn(); };
+  $("langBtn").onclick = () => { S.lang = S.lang === "en" ? "ne" : "en"; store.set("lang", S.lang); syncURL(); buildChoosers(); render(); updateSpeakBtn(); };
   $("themeBtn").onclick = () => { setTheme(S.theme === "dark" ? "light" : "dark"); render(); };
   $("geoBtn").onclick = useLocation;
-  $("tabToday").onclick = () => { S.day = 0; S.selHour = null; render(); };
-  $("tabTomorrow").onclick = () => { S.day = 1; S.selHour = null; render(); };
   $("chipCity").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWhere").scrollIntoView(); };
   $("chipWork").onclick = () => { S.editing = true; $("stepWhere").hidden = false; $("stepWork").hidden = false; $("stepWork").scrollIntoView(); };
   $("posterBtn").onclick = () => window.print();
   $("shareBtn").onclick = shareImage;
+  $("linkBtn").onclick = shareLink;
   $("speakBtn").onclick = speak;
+  $("prevHour").onclick = () => { if (S.adv) selectHour(((S.selHour ?? 0) + 23) % 24, S.adv); };
+  $("nextHour").onclick = () => { if (S.adv) selectHour(((S.selHour ?? -1) + 1) % 24, S.adv); };
+  $("nwToggle").onchange = (e) => { S.newWorker = e.target.checked; store.set("newWorker", S.newWorker ? "1" : "0"); render(); };
   $("replayBtn").onclick = async () => {
     if (S.mode === "replay") { S.mode = S.forecast?.mode || "live"; S.selHour = null; render(); return; }
     if (!S.replay) S.replay = await getJSON("data/replay.json");
@@ -594,13 +680,18 @@ async function init() {
     $("answer").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
   };
   if (window.speechSynthesis) { window.speechSynthesis.onvoiceschanged = updateSpeakBtn; updateSpeakBtn(); }
+  window.matchMedia("(max-width: 520px)").addEventListener?.("change", () => render());
 
   applyStatic();
   buildChoosers();
   showFlow();
-  if (S.city) loadForecast();
+  // start the big downloads only after the first screen is drawn, so they do not compete for bandwidth
+  S.weightsP = getJSON("data/weights.json").catch(() => null);
+  S.metricsP = getJSON("data/metrics.json").catch(() => null);
+  if (S.city) { syncURL(); loadForecast(); }
   // keep the "now" marker fresh
   setInterval(() => { if (S.mode !== "replay" && S.day === 0) render(); }, 5 * 60000);
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 init();

@@ -1,0 +1,16 @@
+{
+  "name": "ShramSafe · श्रमसेफ",
+  "short_name": "ShramSafe",
+  "description": "Hour-by-hour heat safety for outdoor workers in Nepal's Terai.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf5e9",
+  "theme_color": "#2f6b3a",
+  "lang": "en",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

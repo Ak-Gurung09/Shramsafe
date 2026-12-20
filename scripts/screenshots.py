@@ -39,7 +39,7 @@ def main():
                     page.on("pageerror", lambda e: problems.append(str(e)))
                     page.goto(URL, wait_until="networkidle")
                     page.wait_for_selector("#headline:not(:empty)", timeout=15000)
-                    page.wait_for_timeout(1500)
+                    page.wait_for_timeout(2500)
                     sw = page.evaluate("document.documentElement.scrollWidth")
                     if sw > width:
                         problems.append(f"horizontal scroll at {width}px ({lang},{theme}): scrollWidth={sw}")
@@ -67,6 +67,19 @@ def main():
                         dl.value.save_as(str(OUT / f"share_image_{lang}_replay.png"))
                         print("saved share image", lang)
                     ctx.close()
+        # link-preview image for WhatsApp/Viber (Open Graph), a real screenshot of the replay screen
+        ctx = browser.new_context(viewport={"width": 1200, "height": 630})
+        ctx.add_init_script("localStorage.setItem('shramsafe.theme','light');")
+        page = ctx.new_page()
+        page.goto(URL + "?city=nepalgunj&work=heavy&lang=en", wait_until="networkidle")
+        page.wait_for_selector("#headline:not(:empty)", timeout=15000)
+        page.click("#replayBtn")
+        page.wait_for_selector(".banner.replay", timeout=10000)
+        page.wait_for_timeout(1500)
+        page.evaluate("window.scrollTo(0,0)")
+        page.screenshot(path=str(ROOT / "web" / "og.png"))
+        print("saved web/og.png")
+        ctx.close()
         # first-run screen (no saved choices) at phone width
         ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
         page = ctx.new_page()

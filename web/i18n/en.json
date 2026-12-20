@@ -107,5 +107,21 @@
   "daypart_night": "",
   "oclock": "",
   "months": "January,February,March,April,May,June,July,August,September,October,November,December",
-  "min_short": "min"
+  "min_short": "min",
+  "hour_prev": "Previous hour",
+  "hour_next": "Next hour",
+  "retry": "Try again",
+  "footer_replay": "Data: ERA5 reanalysis for {date}, via Open-Meteo. WBGT computed by ShramSafe.",
+  "share_link": "Share link",
+  "link_copied": "Link copied. Paste it in WhatsApp or Viber.",
+  "newworker_toggle": "New to this heat? (first 1–2 weeks)",
+  "newworker_hint": "Marks hours above OSHA's lower limit for workers who are not used to heat.",
+  "newworker_badge": "New workers: above the safe limit ({limit} °C WBGT, OSHA).",
+  "newworker_count": "New workers: {n} working hours are above OSHA's limit of {limit} °C WBGT for this work.",
+  "newworker_rule": "Build up slowly: on day 1 work no more than 20% of a normal shift in the heat, then add no more than 20% each day (NIOSH).",
+  "near_town": "Near {city} ({km} km)",
+  "weekdays_short": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+  "raw_days_note": "Raw forecast, not AI-corrected: our model was only tested 1 day ahead",
+  "headline_night_only": "{day}: work normally in the daytime. Some night hours need extra rest; check the dial.",
+  "rest_hours": "{n} h rest"
 }

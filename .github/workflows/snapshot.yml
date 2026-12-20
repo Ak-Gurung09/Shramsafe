@@ -1,0 +1,28 @@
+name: Refresh forecast snapshot
+
+# Saves a real Open-Meteo forecast for every town into web/data/snapshot.json once a day,
+# so the offline fallback is never more than a day old. 00:15 UTC = 06:00 Nepal time.
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas requests pyarrow
+      - run: python model/src/fetch.py snapshot
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/snapshot.json
+          git diff --cached --quiet || (git commit -m "data: refresh forecast snapshot" && git push)
