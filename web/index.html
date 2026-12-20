@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShramSafe — heat safety for outdoor work in the Terai</title>
+<meta name="description" content="Hour-by-hour heat safety for outdoor workers in Nepal's Terai: when to work, when to rest, how much water.">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e3a72f'/%3E%3Cpath d='M18 40h28' stroke='%23a63a24' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="26" r="14" fill="var(--mustard)"/><path d="M6 50h52M14 58h36" stroke="var(--brick)" stroke-width="6" stroke-linecap="round"/></svg>
+    <div>
+      <div class="name" data-i18n="app_name">ShramSafe</div>
+      <div class="tag" data-i18n="tagline"></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="themeBtn" class="pill" type="button" data-i18n-aria="theme_label"><span aria-hidden="true">◐</span> <span id="themeTxt"></span></button>
+    <button id="langBtn" class="pill lang" type="button" data-i18n="lang_switch" data-i18n-aria="lang_switch_label">नेपाली</button>
+  </div>
+</header>
+
+<main>
+  <section id="stepWhere" class="step" aria-labelledby="whereH">
+    <h2 id="whereH"><span class="num" aria-hidden="true">1</span> <span data-i18n="step_where"></span></h2>
+    <div id="cityGrid" class="city-grid"></div>
+    <button id="geoBtn" class="wide ghost" type="button"><span aria-hidden="true">⌖</span> <span data-i18n="use_location"></span></button>
+    <p id="geoMsg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="stepWork" class="step" aria-labelledby="workH">
+    <h2 id="workH"><span class="num" aria-hidden="true">2</span> <span data-i18n="step_work"></span></h2>
+    <div id="workGrid" class="work-grid"></div>
+  </section>
+
+  <section id="answer" class="step answer" aria-labelledby="headline" hidden>
+    <div class="choice-bar">
+      <button id="chipCity" class="chip" type="button"></button>
+      <button id="chipWork" class="chip" type="button"></button>
+    </div>
+    <div id="modeBanner" class="banner" role="status" aria-live="polite"></div>
+    <div class="daytabs" role="tablist">
+      <button id="tabToday" role="tab" type="button" data-i18n="today"></button>
+      <button id="tabTomorrow" role="tab" type="button" data-i18n="tomorrow"></button>
+    </div>
+    <h2 id="headline" class="headline" aria-live="polite"></h2>
+    <p id="headline2" class="headline2"></p>
+    <div class="speak-row"><button id="speakBtn" class="pill" type="button" hidden><span aria-hidden="true">🔊</span> <span id="speakTxt" data-i18n="read_aloud"></span></button></div>
+
+    <div class="dial-wrap">
+      <svg id="dial" viewBox="-58 -4 456 352" role="group"></svg>
+    </div>
+    <ol class="legend" id="legend"></ol>
+
+    <div id="hourCard" class="card hour-card" aria-live="polite"></div>
+    <div id="nowCard" class="card now-card"></div>
+
+    <div class="actions">
+      <button id="posterBtn" class="wide" type="button"><span aria-hidden="true">🖨</span> <span data-i18n="poster_btn"></span></button>
+      <button id="shareBtn" class="wide" type="button"><span aria-hidden="true">⇪</span> <span data-i18n="share_btn"></span></button>
+      <button id="replayBtn" class="wide ghost" type="button"><span aria-hidden="true">↺</span> <span id="replayTxt" data-i18n="replay_btn"></span></button>
+    </div>
+    <p id="shareMsg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="step how" aria-labelledby="howH">
+    <details id="how">
+      <summary><h2 id="howH" data-i18n="how_title"></h2></summary>
+      <h3 data-i18n="how_metric_h"></h3><p data-i18n="how_metric"></p>
+      <h3 data-i18n="how_ai_h"></h3><p data-i18n="how_ai"></p>
+      <div class="table-scroll"><table id="metricsTable"></table></div>
+      <p id="metricsNote" class="small"></p>
+      <h3 data-i18n="how_weak_h"></h3><p id="weakText"></p>
+      <h3 data-i18n="how_guide_h"></h3><p data-i18n="how_guide"></p>
+      <h3 data-i18n="how_limits_h"></h3><p data-i18n="how_limits"></p>
+    </details>
+    <p class="disclaimer" data-i18n="disclaimer"></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p id="footTime"></p>
+  <p><a href="https://open-meteo.com/" data-i18n="footer_data">Weather data by Open-Meteo.com</a></p>
+  <p><a id="codeLink" href="https://github.com/" data-i18n="footer_code"></a></p>
+</footer>
+
+<div id="poster" class="poster" aria-hidden="true"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

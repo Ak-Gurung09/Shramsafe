@@ -1,0 +1,84 @@
+"""Screenshot the site with headless Chromium (Playwright) into docs/screenshots/.
+
+Usage: python -m http.server 8765 -d web &   then   python scripts/screenshots.py
+Set PW_CHROMIUM to a Chromium/headless-shell binary if Playwright's own is not installed.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "screenshots"
+URL = os.environ.get("SITE", "http://localhost:8765/")
+
+
+def shoot(page, name, full=True):
+    path = OUT / f"{name}.png"
+    page.screenshot(path=str(path), full_page=full)
+    print("saved", path.relative_to(ROOT))
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    exe = os.environ.get("PW_CHROMIUM")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        problems = []
+        for width, height in ((360, 780), (1280, 860)):
+            for lang in ("en", "ne"):
+                for theme in ("light", "dark"):
+                    ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=2 if width == 360 else 1)
+                    ctx.add_init_script(
+                        f"localStorage.setItem('shramsafe.city','nepalgunj');localStorage.setItem('shramsafe.work','heavy');"
+                        f"localStorage.setItem('shramsafe.lang','{lang}');localStorage.setItem('shramsafe.theme','{theme}');"
+                    )
+                    page = ctx.new_page()
+                    page.on("pageerror", lambda e: problems.append(str(e)))
+                    page.goto(URL, wait_until="networkidle")
+                    page.wait_for_selector("#headline:not(:empty)", timeout=15000)
+                    page.wait_for_timeout(1500)
+                    sw = page.evaluate("document.documentElement.scrollWidth")
+                    if sw > width:
+                        problems.append(f"horizontal scroll at {width}px ({lang},{theme}): scrollWidth={sw}")
+                    shoot(page, f"w{width}_{lang}_{theme}")
+                    page.click("#replayBtn")
+                    page.wait_for_selector(".banner.replay", timeout=10000)
+                    page.wait_for_timeout(1500)
+                    page.evaluate("window.scrollTo(0,0)")
+                    page.wait_for_timeout(300)
+                    shoot(page, f"w{width}_{lang}_{theme}_replay")
+                    if width == 1280 and lang == "en" and theme == "light":
+                        page.evaluate("window.scrollTo(0,0)")
+                        shoot(page, "hero_desktop_replay", full=False)
+                        page.emulate_media(media="print")
+                        page.set_viewport_size({"width": 794, "height": 1123})  # A4 at 96 dpi
+                        shoot(page, "poster_print_preview")
+                        page.pdf(path=str(OUT / "poster_example.pdf"), format="A4", print_background=True)
+                        page.emulate_media(media="screen")
+                        page.set_viewport_size({"width": width, "height": height})
+                    if width == 360 and lang == "en" and theme == "light":
+                        page.locator("#answer").screenshot(path=str(OUT / "hero_mobile_replay.png"))
+                    if width == 360 and theme == "light":
+                        with page.expect_download() as dl:
+                            page.click("#shareBtn")
+                        dl.value.save_as(str(OUT / f"share_image_{lang}_replay.png"))
+                        print("saved share image", lang)
+                    ctx.close()
+        # first-run screen (no saved choices) at phone width
+        ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
+        page = ctx.new_page()
+        page.goto(URL, wait_until="networkidle")
+        page.wait_for_timeout(800)
+        shoot(page, "w360_en_firstrun")
+        ctx.close()
+        browser.close()
+    if problems:
+        print("PROBLEMS:", *problems, sep="\n  ")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
