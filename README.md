@@ -37,7 +37,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 ## At a glance
 
 <table>
-<tr><td><b>Who it is for</b></td><td>Brick-kiln workers, farm workers and other outdoor workers in the 20 Terai districts, and the supervisors who plan their shifts</td></tr>
+<tr><td><b>Who it is for</b></td><td>Workers at brick-making factories, farm workers and other outdoor workers in the 20 Terai districts, and the supervisors who plan their shifts</td></tr>
 <tr><td><b>What it gives</b></td><td>Safe and risky hours, work/rest minutes per hour (NIOSH Table 8-1), water in glasses, in Nepali or English</td></tr>
 <tr><td><b>The AI part</b></td><td>A model that corrects the forecast's repeating errors: average error <b>1.01 °C</b> WBGT vs <b>1.52 °C</b> for the raw forecast</td></tr>
 <tr><td><b>Safety gain</b></td><td>Dangerous hours under-warned: <b>32 %</b> vs <b>58 %</b> with the raw forecast (test season Apr–Sep 2026)</td></tr>
@@ -67,7 +67,7 @@ how many minutes to work and rest each hour, and how much water to drink, in Nep
 > A forecast of "40 °C" does not tell a brick carrier when to rest. Heat stress depends on humidity, sun, wind and **how hard you work**.
 
 - 🌡️ **Extreme heat.** Nepal's record high, 46.4 °C, was measured in the Terai, at Dhangadhi ([DHM](https://dpnet.org.np/public/uploads/files/Heat_Wave_DHM_DPNET_Govind%202024-05-05%2008-49-54.pdf)). The Terai had 50 days above 40 °C in 2024 ([GHHIN/CEEW, citing DHM](https://www.ceew.in/sites/default/files/ceew-nepal-warming-world-heat-health-action.pdf)).
-- 👷 **Unprotected workers.** 84.6 % of Nepal's workers are informal ([ILO, NLFS 2017/18](https://www.ilo.org/sites/default/files/2026-09/Brief_Employment%20_floods_Nepal%20.pdf)). About 186,000 people work in 966 brick kilns, whose season runs into the pre-monsoon heat ([CBS/ILO/UNICEF](https://www.ilo.org/publications/report-employment-relationship-survey-brick-industry-nepal)).
+- 👷 **Unprotected workers.** 84.6 % of Nepal's workers are informal ([ILO, NLFS 2017/18](https://www.ilo.org/sites/default/files/2026-09/Brief_Employment%20_floods_Nepal%20.pdf)). About 186,000 people work in Nepal's 966 brick-making factories, which keep running into the hot months before the monsoon ([CBS/ILO/UNICEF](https://www.ilo.org/publications/report-employment-relationship-survey-brick-industry-nepal)).
 - 📢 **No useful warning.** Official heat-wave bulletins are daily, district-level and based on air temperature alone. Workers report no trusted warning channel and no rules for working in heat ([PLOS ONE 2025](https://doi.org/10.1371/journal.pone.0329557)). No heat early warning reaches all vulnerable groups ([GHHIN/CEEW](https://www.ceew.in/sites/default/files/ceew-nepal-warming-world-heat-health-action.pdf)).
 
 ## How to use it
@@ -254,7 +254,7 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 ## Next steps
 
 1. SMS or voice-call alerts for feature phones, sent the evening before a hot day.
-2. Pilot with one ward office and a few brick kilns: printed posters, feedback on the wording.
+2. Pilot with one ward office and a few brick-making factories: printed posters, feedback on the wording.
 3. Correct against DHM station observations where they can be obtained.
 4. Bikram Sambat dates in Nepali mode, a QR code on the printed poster, and a validated "working in shade" option.
 
@@ -267,12 +267,12 @@ Every number and claim: [docs/SOURCES.md](docs/SOURCES.md). Choices: [docs/DECIS
 
 ## Team
 
-| Role | Name |
-|---|---|
-| Leader | Sugam Ghimire |
-| Researcher | Abhiyan Bajracharya |
-| Coder | Akash Gurung |
-| Presenter | Avinesh Dotel |
+| Role | Name | Work done |
+|---|---|---|
+| Leader | Sugam Ghimire | Made sure everyone did their part and kept the team on track |
+| Researcher | Abhiyan Bajracharya | Found the data the project uses |
+| Coder | Akash Gurung | Made the repository and built the code together with Claude Code |
+| Presenter | Avinesh Dotel | Pitched the original idea, tested the website and suggested improvements |
 
 ## License
 
